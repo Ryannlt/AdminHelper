@@ -82,6 +82,7 @@ namespace AdminHelper
         public static ConfigEntry<float> CavalryEngageMeters;
         public static ConfigEntry<bool> MultichargeCheck;
         public static ConfigEntry<int> MultichargeMinRiders;
+        public static ConfigEntry<float> BrokenChargeSeconds;
 
         public static ConfigEntry<bool> MapEnabled;
 
@@ -229,9 +230,11 @@ namespace AdminHelper
             CavalryEngageMeters = config.Bind("Cavalry", "CavalryEngageMeters", 30f,
                 "A mounted player in a melee stays in it while any enemy is this close.");
             MultichargeCheck = config.Bind("Cavalry", "MultichargeCheck", true,
-                "Mark a mounted player's kill in the kill log when fewer than MultichargeMinRiders riders were chained together at compass range.");
+                "Mark a mounted player's kill in the kill log when fewer than MultichargeMinRiders riders were chained together at compass range. Riders of a broken unit are not marked for the enemy group they are charging.");
             MultichargeMinRiders = config.Bind("Cavalry", "MultichargeMinRiders", 3,
-                "Riders, the killer included, that must be chained together at compass range for a mounted kill to be valid.");
+                "Riders, the killer included, that must be chained together at compass range for a mounted kill to be valid. A unit that losses bring below this is broken.");
+            BrokenChargeSeconds = config.Bind("Cavalry", "BrokenChargeSeconds", 15f,
+                "Seconds the riders of a broken unit have to start their last charge when they were not already in one.");
 
             MapEnabled = config.Bind("Map", "MapEnabled", true,
                 "Add a Minimap tab to the P menu: an overhead picture of the battle with every player drawn by class in their faction's color, every ship by type, and admin actions on them. Rambo outlines are drawn on it while the overlay is showing, and flags with FlagHighlightEnabled. Without an rc login it shows only your own team, with no actions.");

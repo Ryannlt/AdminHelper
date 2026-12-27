@@ -23,9 +23,6 @@ namespace AdminHelper
         public const string MultichargeText = "OUT OF SPACING";
         public const string MultichargeHex = "E03C31";
 
-        private static readonly List<PlayerSnapshot> Riders = new List<PlayerSnapshot>();
-        private static readonly List<PlayerSnapshot> Chain = new List<PlayerSnapshot>();
-
         private static readonly Dictionary<KillLogInfo, KillMark> Marks = new Dictionary<KillLogInfo, KillMark>();
 
         public static bool TeamkillOnly;
@@ -52,53 +49,10 @@ namespace AdminHelper
 
         public static bool MultichargeBroken(ClientRoundPlayer killer, ClientRoundPlayer victim, bool killerIsVictim)
         {
-            if (Settings.CavalryRules == null || !Settings.CavalryRules.Value || !Settings.MultichargeCheck.Value) return false;
             if (killerIsVictim || killer == null || victim == null) return false;
             if (killer.PlayerStartData == null || victim.PlayerStartData == null) return false;
             if (killer.PlayerStartData.Faction == victim.PlayerStartData.Faction) return false;
-            if (!GameAccess.IsMounted(killer)) return false;
-
-            Vector3 origin = (killer.PlayerTransformData == null) ? Vector3.zero : killer.PlayerTransformData.position;
-            int riders = ChainSize(killer.NetworkPlayerID, killer.PlayerStartData.Faction, origin, GameAccess.CompassRange());
-            return riders < Mathf.Max(1, Settings.MultichargeMinRiders.Value);
-        }
-
-        private static int ChainSize(int killerId, FactionCountry faction, Vector3 origin, float range)
-        {
-            GameAccess.CollectPlayers(Riders);
-
-            Chain.Clear();
-            for (int i = Riders.Count - 1; i >= 0; i--)
-            {
-                PlayerSnapshot rider = Riders[i];
-                if (rider.PlayerId == killerId || rider.Faction != faction || !rider.Mounted) Riders.RemoveAt(i);
-            }
-
-            float rangeSquared = range * range;
-            int found = 1;
-            int next = 0;
-            Vector3 from = origin;
-
-            while (true)
-            {
-                for (int i = Riders.Count - 1; i >= 0; i--)
-                {
-                    float dx = Riders[i].Position.x - from.x;
-                    float dz = Riders[i].Position.z - from.z;
-                    if (dx * dx + dz * dz > rangeSquared) continue;
-
-                    Chain.Add(Riders[i]);
-                    Riders.RemoveAt(i);
-                    found++;
-                }
-
-                if (next >= Chain.Count) break;
-                from = Chain[next++].Position;
-            }
-
-            Riders.Clear();
-            Chain.Clear();
-            return found;
+            return CavalryTracker.IsOutOfSpacing(killer, victim);
         }
 
         public static bool IsTeamkill(ClientRoundPlayer killer, ClientRoundPlayer victim, bool killerIsVictim)
@@ -205,6 +159,9 @@ namespace AdminHelper
             if (hitPlayer == null || args == null) return;
 
             PlayerHealthChangedReason reason = args.ChangeReason;
+            TrampledPlayerHealthChangedData trample = args.ChangedData as TrampledPlayerHealthChangedData;
+            if (trample != null) CavalryTracker.Contact(trample.AttackingRiderID, hitPlayer.NetworkPlayerID);
+
             if (reason != PlayerHealthChangedReason.HitByMeleeWeapon &&
                 reason != PlayerHealthChangedReason.HitByMeleeSecondaryAttack) return;
 
@@ -220,6 +177,7 @@ namespace AdminHelper
 
             MeleeTracker.Touch(hitPlayer.NetworkPlayerID);
             MeleeTracker.Touch(melee.AttackingPlayerID);
+            CavalryTracker.Contact(melee.AttackingPlayerID, hitPlayer.NetworkPlayerID);
         }
 
         private static HitByMeleeWeaponPlayerHealthChangedData MeleeData(PlayerHealthChangedEventArgs args)
@@ -238,6 +196,7 @@ namespace AdminHelper
 
             MeleeTracker.Touch(data.AttackingPlayerID);
             MeleeTracker.Touch(data.BlockingPlayerID);
+            CavalryTracker.Contact(data.AttackingPlayerID, data.BlockingPlayerID);
         }
     }
 
@@ -313,6 +272,7 @@ namespace AdminHelper
         {
             KillLogMarks.Clear();
             MeleeTracker.Reset();
+            CavalryTracker.Reset();
 
             KillLogTabs.Forget();
         }

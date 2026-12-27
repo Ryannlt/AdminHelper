@@ -117,6 +117,20 @@ teammate within compass range of the killer or of another rider in the chain. Wi
 `MultichargeMinRiders` in the chain, the killer included, the kill log shows a red horse icon between the names.
 `MultichargeCheck` turns it off.
 
+### Broken units
+
+A unit is broken when riders killed or dismounted leave fewer than `MultichargeMinRiders` of it mounted. Riders who
+split away while the rest are still mounted are not a broken unit. The riders left in a broken unit can finish one
+charge without being marked:
+
+- **In a charge when the unit breaks.** Kills in the enemy group they are already fighting are not marked.
+- **Not in a charge.** They have `BrokenChargeSeconds` to start one. The first enemy group they hit is their target.
+
+An enemy group is the enemy they hit and everyone linked to that enemy within `MeleeChainMeters`. Kills outside it
+are marked. The charge ends after `MeleeWindowSeconds` without fighting and with no enemy within
+`CavalryEngageMeters`. After that, their kills are marked until they are back in a chain of
+`MultichargeMinRiders`.
+
 ### Cav Charge
 
 A mounted player enters a melee the same way as anyone else. Mounted players in a melee spread it to other
@@ -141,7 +155,7 @@ holds switches, sliders, dropdowns and text boxes for the same values as the con
 | Danger | Enemy radius, enemy crowd |
 | Formation | Suppression and the line and cluster checks |
 | Melee | Melee grace, chain distance, melee window |
-| Cavalry | Cavalry rules, multicharge check, compass range, isolation multiplier, charge chain, engaged distance, multicharge riders |
+| Cavalry | Cavalry rules, multicharge check, compass range, isolation multiplier, charge chain, engaged distance, multicharge riders, broken charge |
 | AFK | AFK marks, seconds, move distance |
 | Flags | The four flag settings |
 | Players Tab | Search parts, row buttons, Rules tab |
@@ -410,6 +424,7 @@ edit the settings in game.
 | `CavalryEngageMeters` | `30` | A mounted player stays in a melee while an enemy is this close. |
 | `MultichargeCheck` | `true` | Marks mounted kills that break the multicharge rule. |
 | `MultichargeMinRiders` | `3` | Riders chained at compass range, the killer included, for a valid mounted kill. |
+| `BrokenChargeSeconds` | `15` | Seconds a broken unit has to start its last charge. |
 | `MapEnabled` | `true` | Shows the Minimap tab in the P menu. |
 
 Glow style, map icon size, ships and crew hiding are set in

@@ -68,6 +68,7 @@ namespace AdminHelper
 
             GameAccess.ClearSceneCache();
             MeleeTracker.Reset();
+            CavalryTracker.Reset();
             RowActions.Reset();
             Tracker.Reset();
             _flags.Reset();
@@ -121,6 +122,7 @@ namespace AdminHelper
             _wasInRound = true;
 
             MeleeTracker.Tick();
+            CavalryTracker.Tick();
             KillLogTabs.Warm();
 
             _accumulator += Time.deltaTime;

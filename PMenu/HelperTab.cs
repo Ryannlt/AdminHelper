@@ -146,6 +146,7 @@ namespace AdminHelper
             section.Slider("Charge chain (m)", Settings.CavalryChainMeters, 5f, 150f, 5f, "0");
             section.Slider("Engaged within (m)", Settings.CavalryEngageMeters, 5f, 100f, 5f, "0");
             section.Slider("Multicharge riders", Settings.MultichargeMinRiders, 1, 10);
+            section.Slider("Broken charge (s)", Settings.BrokenChargeSeconds, 0f, 60f, 5f, "0");
         }
 
         private static void BuildAfk(RyLib.Section section)

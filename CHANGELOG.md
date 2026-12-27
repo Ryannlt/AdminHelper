@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- **Broken cavalry units.** When losses leave a unit with fewer than three riders, the riders left can finish their
+  charge without being marked OUT OF SPACING. Only kills in the enemy group they are charging count. A unit that
+  breaks outside a charge has `BrokenChargeSeconds` to start one.
+
 ## 1.4.0
 
 - **Mods tab without an rc login.** AdminHelper's settings show to every player.
