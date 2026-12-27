@@ -10,6 +10,8 @@ namespace AdminHelper
 
         private const int MaxWatched = 32;
 
+        private const int SmallestTeam = 3;
+
         private sealed class State
         {
             public float Isolation;
@@ -62,24 +64,32 @@ namespace AdminHelper
                 PlayerSnapshot self = _players[i];
 
                 List<PlayerSnapshot> friendlies = _byFaction[self.Faction];
+                bool isFic = FicTracker.IsTagged(self.PlayerId);
                 bool cavCharge = cavalryRules && self.Mounted && MeleeTracker.CavCharge(self.PlayerId);
 
                 float mateDistance;
                 bool inFormation;
                 float rawIsolation;
-                bool riderScorable = true;
+                bool canScore = true;
 
                 if (self.Mounted)
                 {
                     mateDistance = RiderDistance(self, friendlies);
                     inFormation = false;
-                    riderScorable = cavalryRules && mateDistance < float.MaxValue;
-                    rawIsolation = riderScorable ? RiderCurve(mateDistance, compass) : 0f;
+                    canScore = cavalryRules && mateDistance < float.MaxValue;
+                    rawIsolation = canScore ? RiderCurve(mateDistance, compass) : 0f;
+                }
+                else if (friendlies.Count < SmallestTeam)
+                {
+                    if (!isFic) continue;
+
+                    mateDistance = float.MaxValue;
+                    inFormation = false;
+                    canScore = false;
+                    rawIsolation = 0f;
                 }
                 else
                 {
-                    if (friendlies.Count < 3) continue;
-
                     mateDistance = MateDistance(self, friendlies);
                     inFormation = FormationDetector.IsInFormation(self, friendlies);
                     rawIsolation = Curve(mateDistance);
@@ -96,7 +106,7 @@ namespace AdminHelper
                 int isolation = Mathf.RoundToInt(state.Isolation * 100f);
                 int danger = Mathf.RoundToInt(isolation * EnemyThreat(enemyDistance, enemyCount));
 
-                bool scorable = riderScorable && IsScorable(self);
+                bool scorable = canScore && IsScorable(self);
 
                 if (scorable && isolation >= Settings.RamboThreshold.Value) state.Dwell += dt;
                 else state.Dwell = Mathf.Max(0f, state.Dwell - dt * Mathf.Max(1f, Settings.RecoverMultiplier.Value));
@@ -123,8 +133,11 @@ namespace AdminHelper
                 scored.InFormation = inFormation;
                 scored.Mounted = self.Mounted;
                 scored.CavCharge = cavCharge;
+                scored.Fic = isFic;
 
-                if (cavCharge || (scorable && isolation >= Settings.RingThreshold.Value)) Watched.Add(scored);
+                scored.IsRated = cavCharge || (scorable && isolation >= Settings.RingThreshold.Value);
+
+                if (isFic || scored.IsRated) Watched.Add(scored);
             }
 
             SortAndCapWatched();
@@ -158,7 +171,10 @@ namespace AdminHelper
 
         private void SortAndCapWatched()
         {
-            Watched.Sort(delegate(ScoredPlayer a, ScoredPlayer b) { return b.Isolation.CompareTo(a.Isolation); });
+            Watched.Sort(delegate(ScoredPlayer a, ScoredPlayer b)
+            {
+                return (a.Fic == b.Fic) ? b.Isolation.CompareTo(a.Isolation) : b.Fic.CompareTo(a.Fic);
+            });
             if (Watched.Count > MaxWatched) Watched.RemoveRange(MaxWatched, Watched.Count - MaxWatched);
         }
 

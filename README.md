@@ -74,12 +74,13 @@ name in their state color.
 | RAMBO | ISO has stayed above `RamboThreshold` for `RamboHoldSeconds`. The label shows the time in seconds. |
 | MELEE GRACE | The player is isolated but joined a melee before being flagged, so they are not flagged while it lasts. See [Melee grace](#melee-grace). |
 | CAV CHARGE | A mounted player is in a melee. See [Cavalry](#cavalry). Shown whatever their ISO. |
+| FIC | The player fired a gun while in a melee. See [FIC](#fic). Shown whatever their ISO, and only with an `rc login`. |
 | AFK | The player has not moved for `AfkSeconds`. See [AFK players](#afk-players). |
 
 **Tags** in **Mods > AdminHelper** has a switch for each state. A state that is switched off loses its glow,
 ring and label, its outline on the Minimap tab, and its place in the spectate order. Kill log name colors stay.
-The config file names are `ShowRamboTag`, `ShowIsolatedTag`, `ShowMeleeGraceTag`, `ShowCavChargeTag` and
-`ShowAfkTag`.
+The config file names are `ShowRamboTag`, `ShowIsolatedTag`, `ShowMeleeGraceTag`, `ShowCavChargeTag`,
+`ShowAfkTag` and `ShowFicTag`. With `ShowFicTag` off, a FIC player shows their other state.
 
 ### Colors
 
@@ -89,13 +90,14 @@ The config file names are `ShowRamboTag`, `ShowIsolatedTag`, `ShowMeleeGraceTag`
 | Orange to red | DGR rising from 1 to 100. |
 | Blue | MELEE GRACE. |
 | Light purple | CAV CHARGE. |
+| Pink | FIC. |
 | Gray | AFK. |
 
 ### Spectating marked players
 
-With an `rc login`, **]** spectates the next marked player and **[** the previous one. The order is RAMBO, then
-CAV CHARGE, then ISOLATED and MELEE GRACE sorted by DGR, then AFK. While Rambo UI is not Off, the key bar in free
-roam and in spectator mode shows a **Spectate Rambos** entry for these keys. `SpectateNextKey` and
+With an `rc login`, **]** spectates the next marked player and **[** the previous one. The order is FIC, then
+RAMBO, then CAV CHARGE, then ISOLATED and MELEE GRACE sorted by DGR, then AFK. While Rambo UI is not Off, the key
+bar in free roam and in spectator mode shows a **Spectate Rambos** entry for these keys. `SpectateNextKey` and
 `SpectatePrevKey` change them.
 
 ## Cavalry
@@ -140,6 +142,32 @@ marked CAV CHARGE in light purple.
 
 `CavalryRules` turns all cavalry rules off. Mounted players are then not scored.
 
+## FIC
+
+A player who fires a gun while in a melee is marked FIC in pink for `FicTagSeconds`. Who is in a melee follows the
+same rules as the [melee mark](#melee-mark), so everyone within `MeleeChainMeters` of the fight counts. With
+`FicChainedMelee` off, only players who hit, blocked or were hit themselves count.
+
+`FicShots` sets which shots give the tag:
+
+| Value | Shots |
+| --- | --- |
+| `AllShots` | Every shot. |
+| `HitsOnly` | Shots that hit a player. |
+| `KillsOnly` | Shots that kill a player. |
+
+Cannons and dry fire never count. By default these are not marked:
+
+| Setting | Exempt |
+| --- | --- |
+| `FicExemptArtillery` | Artillerymen. |
+| `FicExemptOfficerPistols` | Officers firing a pistol. |
+| `FicExemptCavalry` | Mounted players, and hussars and dragoons on foot. |
+| `FicExemptSkirmishers` | Riflemen and light infantry. |
+
+A kill by a FIC shot also gets red crossed muskets in the kill log, whatever `FicShots` is. `FicKillLogMark` turns that
+off, and `FicEnabled` turns off the whole check.
+
 ## P menu
 
 ### Settings
@@ -150,16 +178,17 @@ holds switches, sliders, dropdowns and text boxes for the same values as the con
 | Section | Settings |
 | --- | --- |
 | Rambo UI | Compact labels, labels, rings, glow, mode, most labels, toggle key |
-| Tags | Rambo, isolated, melee grace, cav charge, AFK |
+| Tags | Rambo, isolated, melee grace, cav charge, AFK, FIC |
 | Detection | Marked at, rambo at, hold seconds, isolation distances, rise seconds, recover multiplier, exempt classes |
 | Danger | Enemy radius, enemy crowd |
 | Formation | Suppression and the line and cluster checks |
 | Melee | Melee grace, chain distance, melee window |
 | Cavalry | Cavalry rules, multicharge check, compass range, isolation multiplier, charge chain, engaged distance, multicharge riders, broken charge |
+| FIC | FIC check, chained melee, kill log mark, the four exemptions, shots that count, tag seconds |
 | AFK | AFK marks, seconds, move distance |
 | Flags | The four flag settings |
 | Players Tab | Search parts, row buttons, Rules tab |
-| Kill Log | Kill log marks, teamkill filter, color key, colors without Rambo UI |
+| Kill Log | Kill log marks, teamkill filter, color key, colors without Rambo UI, symbols and colors in kill scroll |
 | Minimap | Minimap tab, ships, hide ship crews, icon size |
 | Spectate | Previous and next keys |
 | Glow | Glow style from RyLib |
@@ -232,11 +261,30 @@ UI is not Off. `KillLogColorsWithoutUi` also shows them while Rambo UI is Off.
 A red horse icon between the names marks a mounted kill that broke the multicharge rule. See
 [Multicharge](#multicharge).
 
+### FIC mark
+
+Red crossed muskets between the names mean the killer shot while in a melee. See [FIC](#fic). FIC doesn't change
+the name colors.
+
+### Kill scroll
+
+The kills that scroll by on screen can show the same information as the kill log. Both options are in the Kill Log
+section. They work only while the Rambo UI is showing and need an `rc login`:
+
+- **Colors in kill scroll**, or `KillScrollColors`, colors the names of marked players by their state. Other names keep
+  the game's colors. It is on by default.
+- **Symbols in kill scroll**, or `KillScrollSymbols`, puts the melee, multicharge and FIC symbols in front of the weapon,
+  at the height of the class icons. It is off by default. A symbol that is switched off in the kill log doesn't show in
+  the scroll either.
+
+With Rambo UI set to Freeflight, the scroll changes only in free roam.
+
 ### Color key
 
 A line under the kill log title shows what each icon and name color means. The swords are **Killed In Melee** and
-the red horse is **OUT OF SPACING**. These two always show when their features are on. The state colors, with
-orange to red as **Rambo**, show whenever the name colors do. `ColorKey` turns the key off.
+the red horse is **OUT OF SPACING**. The red muskets are **FIC**. These always show when
+their features are on. The state colors, with orange to red as **Rambo**, show whenever the name colors do.
+`ColorKey` turns the key off.
 
 ### Actions
 
@@ -400,6 +448,7 @@ edit the settings in game.
 | `ShowMeleeGraceTag` | `true` | Shows players marked MELEE GRACE. |
 | `ShowCavChargeTag` | `true` | Shows players marked CAV CHARGE. |
 | `ShowAfkTag` | `true` | Shows players marked AFK. |
+| `ShowFicTag` | `true` | Shows players marked FIC. |
 | `ShowRings` | `true` | Ring under each marked player. |
 | `ShowLabels` | `true` | Label above each marked player. |
 | `ShowGlow` | `true` | Glow on marked players and flags, visible through walls. |
@@ -417,6 +466,8 @@ edit the settings in game.
 | `MeleeWindowSeconds` | `10` | Seconds without a hit or block before a melee ends. |
 | `ColorKey` | `true` | Color key under the kill log title. |
 | `KillLogColorsWithoutUi` | `false` | Kill log name colors and their key entries while Rambo UI is Off. |
+| `KillScrollSymbols` | `false` | The kill log's symbols in the kill scroll while the Rambo UI is showing. |
+| `KillScrollColors` | `true` | State colors on names in the kill scroll while the Rambo UI is showing. |
 | `CavalryRules` | `true` | Scores mounted players with the cavalry rules. |
 | `CompassRangeMeters` | `0` | Compass range in meters. `0` uses the game's value. |
 | `CavalryFarMultiplier` | `2` | Compass range times this is where a rider's isolation is full. |
@@ -425,6 +476,15 @@ edit the settings in game.
 | `MultichargeCheck` | `true` | Marks mounted kills that break the multicharge rule. |
 | `MultichargeMinRiders` | `3` | Riders chained at compass range, the killer included, for a valid mounted kill. |
 | `BrokenChargeSeconds` | `15` | Seconds a broken unit has to start its last charge. |
+| `FicEnabled` | `true` | Marks players who shoot while in a melee. |
+| `FicShots` | `AllShots` | Shots that give the FIC tag: `AllShots`, `HitsOnly` or `KillsOnly`. |
+| `FicChainedMelee` | `true` | Counts everyone the melee has spread to. |
+| `FicExemptArtillery` | `true` | Artillerymen are never marked FIC. |
+| `FicExemptOfficerPistols` | `true` | Officers firing a pistol are never marked FIC. |
+| `FicExemptCavalry` | `true` | Cavalry are never marked FIC. |
+| `FicExemptSkirmishers` | `true` | Riflemen and light infantry are never marked FIC. |
+| `FicTagSeconds` | `10` | Seconds the FIC tag stays after the shot. |
+| `FicKillLogMark` | `true` | Red crossed muskets on FIC kills in the kill log. |
 | `MapEnabled` | `true` | Shows the Minimap tab in the P menu. |
 
 Glow style, map icon size, ships and crew hiding are set in

@@ -59,9 +59,10 @@ namespace AdminHelper
 
         private static int Tier(ScoredPlayer player)
         {
-            if (player.Flagged) return 0;
-            if (player.CavCharge) return 1;
-            return player.Afk ? 3 : 2;
+            if (player.Fic) return 0;
+            if (player.Flagged) return 1;
+            if (player.CavCharge) return 2;
+            return player.Afk ? 4 : 3;
         }
     }
 }

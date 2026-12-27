@@ -5,6 +5,12 @@
 - **Broken cavalry units.** When losses leave a unit with fewer than three riders, the riders left can finish their
   charge without being marked OUT OF SPACING. Only kills in the enemy group they are charging count. A unit that
   breaks outside a charge has `BrokenChargeSeconds` to start one.
+- **FIC.** A player who shoots while in a melee is tagged FIC in pink, and a kill from that shot gets red crossed
+  muskets in the kill log. Artillery, officers' pistols, cavalry and skirmishers are exempt by default. The new FIC section in the
+  Mods tab sets the exemptions, which shots count and how long the tag stays.
+- **Kill scroll.** While the Rambo UI is showing, the kills that scroll by on screen color marked players' names by
+  their state. `KillScrollSymbols` adds the kill log's symbols, and is off by default. `KillScrollColors` turns the
+  colors off.
 
 ## 1.4.0
 

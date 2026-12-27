@@ -69,6 +69,7 @@ namespace AdminHelper
             GameAccess.ClearSceneCache();
             MeleeTracker.Reset();
             CavalryTracker.Reset();
+            FicTracker.Reset();
             RowActions.Reset();
             Tracker.Reset();
             _flags.Reset();
@@ -172,9 +173,9 @@ namespace AdminHelper
             for (int i = 0; i < Tracker.Watched.Count; i++)
             {
                 ScoredPlayer scored = Tracker.Watched[i];
-                if (scored.PlayerId != playerId) continue;
+                if (scored.PlayerId != playerId || !scored.IsRated) continue;
 
-                color = WorldLayer.StateColor(scored);
+                color = WorldLayer.RatingColor(scored);
                 return true;
             }
 
@@ -191,9 +192,10 @@ namespace AdminHelper
             for (int i = 0; i < Tracker.Watched.Count; i++)
             {
                 ScoredPlayer scored = Tracker.Watched[i];
+                if (!scored.IsRated) continue;
 
                 Remembered entry;
-                entry.Color = WorldLayer.StateColor(scored);
+                entry.Color = WorldLayer.RatingColor(scored);
                 entry.Time = now;
                 Recent[scored.PlayerId] = entry;
             }

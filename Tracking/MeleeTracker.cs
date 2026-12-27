@@ -81,6 +81,12 @@ namespace AdminHelper
             return State.NotInMelee;
         }
 
+        public static bool HasFought(int playerId)
+        {
+            Trace trace;
+            return Traces.TryGetValue(playerId, out trace) && Time.time - trace.LastTrigger <= Window();
+        }
+
         public static bool CavCharge(int playerId)
         {
             return Mounted.Contains(playerId) && Query(playerId) == State.InMelee;

@@ -47,6 +47,7 @@ namespace AdminHelper
         public static ConfigEntry<bool> ShowMeleeGraceTag;
         public static ConfigEntry<bool> ShowCavChargeTag;
         public static ConfigEntry<bool> ShowAfkTag;
+        public static ConfigEntry<bool> ShowFicTag;
 
         public static ConfigEntry<string> SpectatePrevKey;
         public static ConfigEntry<string> SpectateNextKey;
@@ -74,6 +75,8 @@ namespace AdminHelper
         public static ConfigEntry<float> MeleeWindowSeconds;
         public static ConfigEntry<bool> ColorKey;
         public static ConfigEntry<bool> KillLogColorsWithoutUi;
+        public static ConfigEntry<bool> KillScrollSymbols;
+        public static ConfigEntry<bool> KillScrollColors;
 
         public static ConfigEntry<bool> CavalryRules;
         public static ConfigEntry<float> CompassRangeMeters;
@@ -83,6 +86,16 @@ namespace AdminHelper
         public static ConfigEntry<bool> MultichargeCheck;
         public static ConfigEntry<int> MultichargeMinRiders;
         public static ConfigEntry<float> BrokenChargeSeconds;
+
+        public static ConfigEntry<bool> FicEnabled;
+        public static ConfigEntry<FicShots> FicShots;
+        public static ConfigEntry<bool> FicChainedMelee;
+        public static ConfigEntry<bool> FicExemptArtillery;
+        public static ConfigEntry<bool> FicExemptOfficerPistols;
+        public static ConfigEntry<bool> FicExemptCavalry;
+        public static ConfigEntry<bool> FicExemptSkirmishers;
+        public static ConfigEntry<float> FicTagSeconds;
+        public static ConfigEntry<bool> FicKillLogMark;
 
         public static ConfigEntry<bool> MapEnabled;
 
@@ -189,9 +202,11 @@ namespace AdminHelper
                 "Show players marked CAV CHARGE in the world, on the Minimap tab and in the spectate keys.");
             ShowAfkTag = config.Bind("Display", "ShowAfkTag", true,
                 "Show players marked AFK in the world, on the Minimap tab and in the spectate keys. AfkMarkEnabled turns the AFK check itself off.");
+            ShowFicTag = config.Bind("Display", "ShowFicTag", true,
+                "Show players marked FIC in the world, on the Minimap tab and in the spectate keys. Always needs an rc login. FicEnabled turns the FIC check itself off.");
 
             SpectatePrevKey = config.Bind("Spectate", "SpectatePrevKey", "LeftBracket",
-                "Spectate the previous watched player. The list runs worst first: RAMBO, then CAV CHARGE, then ISOLATED and MELEE GRACE by danger, then AFK. Any UnityEngine.KeyCode name.");
+                "Spectate the previous watched player. The list runs worst first: FIC, then RAMBO, then CAV CHARGE, then ISOLATED and MELEE GRACE by danger, then AFK. Any UnityEngine.KeyCode name.");
             SpectateNextKey = config.Bind("Spectate", "SpectateNextKey", "RightBracket",
                 "Spectate the next watched player, worst first. Any UnityEngine.KeyCode name.");
 
@@ -218,6 +233,10 @@ namespace AdminHelper
                 "Show a key under the kill log title that explains the name colors and icons.");
             KillLogColorsWithoutUi = config.Bind("KillLog", "KillLogColorsWithoutUi", false,
                 "Color kill log names, and list the colors in the key, while Rambo UI is Off. With Rambo UI on they always show.");
+            KillScrollSymbols = config.Bind("KillLog", "KillScrollSymbols", false,
+                "Show the kill log's symbols in the kill scroll on screen too: killed in melee, OUT OF SPACING and FIC. Only while the Rambo UI is showing, and always needs an rc login.");
+            KillScrollColors = config.Bind("KillLog", "KillScrollColors", true,
+                "Color the names of marked players in the kill scroll by their state, like the kill log. Only while the Rambo UI is showing, and always needs an rc login.");
 
             CavalryRules = config.Bind("Cavalry", "CavalryRules", true,
                 "Score mounted players against the other mounted players on their side, at compass range. Off leaves mounted players unscored. A dismounted cavalryman is scored like any other class.");
@@ -235,6 +254,25 @@ namespace AdminHelper
                 "Riders, the killer included, that must be chained together at compass range for a mounted kill to be valid. A unit that losses bring below this is broken.");
             BrokenChargeSeconds = config.Bind("Cavalry", "BrokenChargeSeconds", 15f,
                 "Seconds the riders of a broken unit have to start their last charge when they were not already in one.");
+
+            FicEnabled = config.Bind("FIC", "FicEnabled", true,
+                "Mark players who fire a gun while they are in a melee.");
+            FicShots = config.Bind("FIC", "FicShots", AdminHelper.FicShots.AllShots,
+                "Which shots give a player the FIC tag: AllShots, HitsOnly or KillsOnly.");
+            FicChainedMelee = config.Bind("FIC", "FicChainedMelee", true,
+                "Count everyone the melee has spread to within MeleeChainMeters. Off counts only players who hit, blocked or were hit themselves.");
+            FicExemptArtillery = config.Bind("FIC", "FicExemptArtillery", true,
+                "Never mark artillerymen.");
+            FicExemptOfficerPistols = config.Bind("FIC", "FicExemptOfficerPistols", true,
+                "Never mark officers firing a pistol.");
+            FicExemptCavalry = config.Bind("FIC", "FicExemptCavalry", true,
+                "Never mark mounted players, or hussars and dragoons on foot.");
+            FicExemptSkirmishers = config.Bind("FIC", "FicExemptSkirmishers", true,
+                "Never mark riflemen and light infantry.");
+            FicTagSeconds = config.Bind("FIC", "FicTagSeconds", 10f,
+                "Seconds a player keeps the FIC tag after the shot.");
+            FicKillLogMark = config.Bind("FIC", "FicKillLogMark", true,
+                "Mark kills in the admin kill log with red crossed muskets when the killer shot from a melee.");
 
             MapEnabled = config.Bind("Map", "MapEnabled", true,
                 "Add a Minimap tab to the P menu: an overhead picture of the battle with every player drawn by class in their faction's color, every ship by type, and admin actions on them. Rambo outlines are drawn on it while the overlay is showing, and flags with FlagHighlightEnabled. Without an rc login it shows only your own team, with no actions.");

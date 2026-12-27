@@ -6,6 +6,7 @@ namespace AdminHelper
 {
     internal enum RamboTag
     {
+        Fic,
         CavCharge,
         Afk,
         Rambo,
@@ -28,6 +29,7 @@ namespace AdminHelper
         internal static readonly Color AfkColor = new Color(0.6f, 0.62f, 0.65f);
         internal static readonly Color MeleeColor = new Color(0.55f, 0.85f, 1f);
         internal static readonly Color CavChargeColor = new Color(0.78f, 0.6f, 1f);
+        internal static readonly Color FicColor = new Color(1f, 0.35f, 0.75f);
         private static readonly Color FlagColor = new Color(0.3f, 0.95f, 1f);
 
         private readonly IsolationTracker _tracker;
@@ -108,6 +110,7 @@ namespace AdminHelper
         {
             switch (Tag(scored))
             {
+                case RamboTag.Fic: return "FIC";
                 case RamboTag.CavCharge: return "CAV CHARGE";
                 case RamboTag.Afk: return "AFK " + Mathf.FloorToInt(scored.AfkSeconds) + "s";
                 case RamboTag.Rambo: return "RAMBO: " + Mathf.FloorToInt(scored.DwellSeconds) + "s";
@@ -118,6 +121,7 @@ namespace AdminHelper
 
         internal static RamboTag Tag(ScoredPlayer scored)
         {
+            if (scored.Fic) return RamboTag.Fic;
             if (scored.CavCharge) return RamboTag.CavCharge;
             if (scored.Afk) return RamboTag.Afk;
             if (scored.Flagged) return RamboTag.Rambo;
@@ -128,6 +132,7 @@ namespace AdminHelper
         {
             switch (Tag(scored))
             {
+                case RamboTag.Fic: return true;
                 case RamboTag.CavCharge: return Settings.ShowCavChargeTag.Value;
                 case RamboTag.Afk: return Settings.ShowAfkTag.Value;
                 case RamboTag.Rambo: return Settings.ShowRamboTag.Value;
@@ -144,6 +149,11 @@ namespace AdminHelper
         }
 
         internal static Color StateColor(ScoredPlayer scored)
+        {
+            return scored.Fic ? FicColor : RatingColor(scored);
+        }
+
+        internal static Color RatingColor(ScoredPlayer scored)
         {
             if (scored.CavCharge) return CavChargeColor;
             if (scored.Afk) return AfkColor;

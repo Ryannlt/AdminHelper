@@ -40,17 +40,9 @@ namespace AdminHelper
                 if (Settings.AfkMarkEnabled.Value) Entry(Swatch(WorldLayer.AfkColor), "AFK");
             }
 
-            if (Settings.MeleeMarkerEnabled.Value)
-            {
-                string swords = RyLib.TextIcons.Tag(KillLogMarks.MeleeIcon);
-                Entry(swords ?? KillLogMarks.InMeleeText, "Killed In Melee");
-            }
-
-            if (Settings.CavalryRules.Value && Settings.MultichargeCheck.Value)
-            {
-                string horse = RyLib.TextIcons.Tag(KillLogMarks.MultichargeIcon);
-                Entry("<color=#" + KillLogMarks.MultichargeHex + ">" + (horse ?? KillLogMarks.MultichargeText) + "</color>", "OUT OF SPACING");
-            }
+            if (Settings.MeleeMarkerEnabled.Value) Entry(KillSymbol.Melee.Text, "Killed In Melee");
+            if (Settings.CavalryRules.Value && Settings.MultichargeCheck.Value) Entry(KillSymbol.Spacing.Text, "OUT OF SPACING");
+            if (Settings.FicEnabled.Value && Settings.FicKillLogMark.Value) Entry(KillSymbol.Fic.Text, "FIC");
 
             return Text.ToString();
         }

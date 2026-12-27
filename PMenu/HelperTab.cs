@@ -25,6 +25,7 @@ namespace AdminHelper
             tab.Section(AdminHelperMod.Guid, "Formation", BuildFormation);
             tab.Section(AdminHelperMod.Guid, "Melee", BuildMelee);
             tab.Section(AdminHelperMod.Guid, "Cavalry", BuildCavalry);
+            tab.Section(AdminHelperMod.Guid, "FIC", BuildFic);
             tab.Section(AdminHelperMod.Guid, "AFK", BuildAfk);
             tab.Section(AdminHelperMod.Guid, "Flags", BuildFlags);
             tab.Section(AdminHelperMod.Guid, "Players Tab", BuildPlayers);
@@ -99,6 +100,7 @@ namespace AdminHelper
             section.Toggle("Melee Grace", Settings.ShowMeleeGraceTag, RyLib.StockIcon.Skull);
             section.Toggle("Cav Charge", Settings.ShowCavChargeTag, RyLib.StockIcon.Players);
             section.Toggle("AFK", Settings.ShowAfkTag, RyLib.StockIcon.Unspawned);
+            section.Toggle("FIC", Settings.ShowFicTag, RyLib.StockIcon.Skull);
         }
 
         private static void BuildDetection(RyLib.Section section)
@@ -149,6 +151,32 @@ namespace AdminHelper
             section.Slider("Broken charge (s)", Settings.BrokenChargeSeconds, 0f, 60f, 5f, "0");
         }
 
+        private static void BuildFic(RyLib.Section section)
+        {
+            section.Toggle("FIC check", Settings.FicEnabled, RyLib.StockIcon.Skull);
+            section.Toggle("Chained melee", Settings.FicChainedMelee, RyLib.StockIcon.Skull);
+            section.Toggle("Kill log mark", Settings.FicKillLogMark, RyLib.StockIcon.Skull);
+            section.Toggle("Exempt artillery", Settings.FicExemptArtillery, RyLib.StockIcon.Shield);
+            section.Toggle("Exempt officer pistols", Settings.FicExemptOfficerPistols, RyLib.StockIcon.Shield);
+            section.Toggle("Exempt cavalry", Settings.FicExemptCavalry, RyLib.StockIcon.Shield);
+            section.Toggle("Exempt skirmishers", Settings.FicExemptSkirmishers, RyLib.StockIcon.Shield);
+            section.Dropdown("Shots that count", Settings.FicShots, FicShotsText);
+            section.Slider("Tag seconds", Settings.FicTagSeconds, 1f, 60f, 1f, "0");
+        }
+
+        private static string FicShotsText(FicShots shots)
+        {
+            switch (shots)
+            {
+                case FicShots.HitsOnly:
+                    return "Hits Only";
+                case FicShots.KillsOnly:
+                    return "Kills Only";
+                default:
+                    return "All Shots";
+            }
+        }
+
         private static void BuildAfk(RyLib.Section section)
         {
             section.Toggle("AFK marks", Settings.AfkMarkEnabled, RyLib.StockIcon.Unspawned);
@@ -179,6 +207,8 @@ namespace AdminHelper
             section.Toggle("Teamkill filter", Settings.TeamkillFilterEnabled, RyLib.StockIcon.Skull);
             section.Toggle("Color key", Settings.ColorKey, RyLib.StockIcon.Skull);
             section.Toggle("Colors without Rambo UI", Settings.KillLogColorsWithoutUi, RyLib.StockIcon.Skull);
+            section.Toggle("Symbols in kill scroll", Settings.KillScrollSymbols, RyLib.StockIcon.Skull);
+            section.Toggle("Colors in kill scroll", Settings.KillScrollColors, RyLib.StockIcon.Skull);
         }
 
         private static void BuildMinimap(RyLib.Section section)

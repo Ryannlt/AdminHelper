@@ -10,22 +10,20 @@ namespace AdminHelper
         public MeleeTracker.State Melee;
         public bool Teamkill;
         public bool Multicharge;
+        public bool Fic;
         public string KillerColor = string.Empty;
         public string VictimColor = string.Empty;
     }
 
     internal static class KillLogMarks
     {
-        public const string InMeleeText = "IN MELEE";
-        public const string MeleeIcon = "hui-trait-sword-specialisation";
-        public const string MeleeIconSize = "125%";
-        public const string MultichargeIcon = "hui-trait-mounted-sword-specialist";
-        public const string MultichargeText = "OUT OF SPACING";
-        public const string MultichargeHex = "E03C31";
+        private static readonly List<KillSymbol> Symbols = new List<KillSymbol>();
 
         private static readonly Dictionary<KillLogInfo, KillMark> Marks = new Dictionary<KillLogInfo, KillMark>();
 
         public static bool TeamkillOnly;
+        public static bool IsGunKill;
+        public static KillLogInfo Latest;
 
         public static KillMark For(KillLogInfo info)
         {
@@ -45,6 +43,17 @@ namespace AdminHelper
         {
             Marks.Clear();
             TeamkillOnly = false;
+            IsGunKill = false;
+            Latest = null;
+        }
+
+        public static List<KillSymbol> SymbolsFor(KillMark mark)
+        {
+            Symbols.Clear();
+            if (mark.Melee == MeleeTracker.State.InMelee) Symbols.Add(KillSymbol.Melee);
+            if (mark.Multicharge) Symbols.Add(KillSymbol.Spacing);
+            if (mark.Fic) Symbols.Add(KillSymbol.Fic);
+            return Symbols;
         }
 
         public static bool MultichargeBroken(ClientRoundPlayer killer, ClientRoundPlayer victim, bool killerIsVictim)
@@ -65,6 +74,17 @@ namespace AdminHelper
         }
     }
 
+    [HarmonyPatch(typeof(ScoreLogUI), nameof(ScoreLogUI.DisplayScore))]
+    internal static class KillMethodPatch
+    {
+        private static void Prefix(ScorableAction scorableAction)
+        {
+            PlayerKilledPlayerScorableAction kill = scorableAction as PlayerKilledPlayerScorableAction;
+            KillLogMarks.IsGunKill = kill != null && kill.KilledMethod == KilledMethod.FirearmWeapon;
+            KillLogMarks.Latest = null;
+        }
+    }
+
     [HarmonyPatch(typeof(UIAdminPlayerKillLogPanel), "AddKillLog")]
     internal static class AddKillLogPatch
     {
@@ -82,10 +102,12 @@ namespace AdminHelper
                 ? MeleeTracker.Query(victim.NetworkPlayerID)
                 : MeleeTracker.State.Unknown;
             mark.Multicharge = KillLogMarks.MultichargeBroken(killer, victim, killerIsVictim);
+            mark.Fic = KillLogMarks.IsGunKill && killer != null && FicTracker.IsFicKill(killer.NetworkPlayerID);
             mark.KillerColor = HexOf(killer);
             mark.VictimColor = HexOf(victim);
 
             KillLogMarks.Record(info, mark);
+            KillLogMarks.Latest = info;
             Stamp(info, mark);
         }
 
@@ -98,23 +120,11 @@ namespace AdminHelper
 
         private static void Stamp(KillLogInfo info, KillMark mark)
         {
-            if (mark.Melee == MeleeTracker.State.InMelee)
+            List<KillSymbol> symbols = KillLogMarks.SymbolsFor(mark);
+            for (int i = 0; i < symbols.Count; i++)
             {
-                string icon = RyLib.TextIcons.Tag(KillLogMarks.MeleeIcon);
-                Append(info, (icon == null) ? KillLogMarks.InMeleeText : Large(icon));
+                Append(info, "</size><size=125%>" + symbols[i].Text + "</size><size=75%>");
             }
-
-            if (mark.Multicharge)
-            {
-                string icon = RyLib.TextIcons.Tag(KillLogMarks.MultichargeIcon);
-                string text = (icon == null) ? KillLogMarks.MultichargeText : Large(icon);
-                Append(info, "<color=#" + KillLogMarks.MultichargeHex + ">" + text + "</color>");
-            }
-        }
-
-        private static string Large(string icon)
-        {
-            return "</size><size=" + KillLogMarks.MeleeIconSize + ">" + icon + "</size><size=75%>";
         }
 
         private static void Append(KillLogInfo info, string text)
@@ -273,6 +283,7 @@ namespace AdminHelper
             KillLogMarks.Clear();
             MeleeTracker.Reset();
             CavalryTracker.Reset();
+            FicTracker.Reset();
 
             KillLogTabs.Forget();
         }

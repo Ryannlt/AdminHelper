@@ -38,5 +38,7 @@ namespace AdminHelper
         public bool InHonestMelee;
         public bool Mounted;
         public bool CavCharge;
+        public bool Fic;
+        public bool IsRated;
     }
 }
