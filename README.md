@@ -1,7 +1,7 @@
 # AdminHelper
 
 [![Latest release](https://img.shields.io/github/v/release/Ryannlt/AdminHelper?label=latest&style=flat-square)](https://github.com/Ryannlt/AdminHelper/releases/latest)
-[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](https://github.com/Ryannlt/AdminHelper/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square)](https://github.com/Ryannlt/AdminHelper/blob/main/LICENSE)
 
 AdminHelper is a [BepInEx](https://github.com/BepInEx/BepInEx) mod for **Holdfast: Nations At War**. It scores
 every player on their distance from their own side and marks players who stay out of formation (rambos). It also
@@ -654,4 +654,8 @@ restructures the client player managers stops the mod from working. Please open 
 
 ## License
 
-[MIT](https://github.com/Ryannlt/AdminHelper/blob/main/LICENSE).
+AdminHelper is under the [GNU General Public License v3.0](https://github.com/Ryannlt/AdminHelper/blob/main/LICENSE) with a few
+[exceptions](https://github.com/Ryannlt/AdminHelper/blob/main/LICENSE-EXCEPTIONS.md). You can use it, change it and share it. If
+you share a changed version, keep the credit and share its source under the same license.
+
+Your own mod can run alongside AdminHelper under any license, closed source included.
