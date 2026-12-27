@@ -29,6 +29,7 @@ namespace AdminHelper
         public void Raise(AlertEvent raised, AlertLimits limits, float now)
         {
             if (raised.Kind == AlertKind.RamboDanger && HasKillBy(raised.Player.Id)) return;
+            if (raised.Kind == AlertKind.Rambo) DropDanger(raised.Player.Id);
 
             Alert card = Find(raised, limits.GroupMeters);
             if (card == null)
@@ -57,9 +58,26 @@ namespace AdminHelper
             if (Cards.Count > 0) Cards.RemoveAt(0);
         }
 
+        public List<Alert> OthersAbout(Alert card)
+        {
+            return Cards.FindAll(other => other != card && !other.IsDone && other.InvolvesAnyOf(card));
+        }
+
         private bool HasKillBy(int playerId)
         {
             return Cards.Exists(card => card.Kind == AlertKind.Rambo && card.Involves(playerId));
+        }
+
+        private void DropDanger(int playerId)
+        {
+            for (int i = Cards.Count - 1; i >= 0; i--)
+            {
+                Alert card = Cards[i];
+                if (card.Kind != AlertKind.RamboDanger || card.IsDone) continue;
+
+                card.Players.RemoveAll(player => player.Id == playerId);
+                if (card.Players.Count == 0) Cards.RemoveAt(i);
+            }
         }
 
         private Alert Find(AlertEvent raised, float groupMeters)

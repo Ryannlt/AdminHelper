@@ -460,6 +460,7 @@ namespace AdminHelper
             Reset(RyLib.MapStyle.IconSize);
             Reset(RyLib.MapStyle.ShowShips);
             Reset(RyLib.MapStyle.HideCrew);
+            Reset(RyLib.MapStyle.SharpGround);
 
             Log.Info("settings reset to their defaults.");
         }

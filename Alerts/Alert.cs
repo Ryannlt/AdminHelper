@@ -64,6 +64,16 @@ namespace AdminHelper
             return Holds(Players, playerId);
         }
 
+        public bool InvolvesAnyOf(Alert other)
+        {
+            return Players.Exists(player => other.Involves(player.Id));
+        }
+
+        public bool InvolvesAllOf(Alert other)
+        {
+            return other.Players.TrueForAll(player => Involves(player.Id));
+        }
+
         public void Add(AlertEvent raised, float now)
         {
             if (!IsSameShot(raised, now)) Count++;

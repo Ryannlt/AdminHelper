@@ -20,11 +20,17 @@
     `AlertDangerIndex`, off by default.
   - The new Alerts section in the Mods tab has a switch for each alert, the keys, the side of the screen and how long
     an alert stays.
+- **Regiment teleport.** Reg TP and Rez + Reg TP send a player to the main group of their regiment. Officers, flag
+  bearers and musicians now go to their own line instead of the closest friendly player, and nobody is sent to a
+  regiment member who just spawned while others are alive.
 - **Teleport message.** Reg TP and Rez + Reg TP tell the player that an admin teleported them. `TeleportMessage` turns
   it off.
 - **Kill scroll.** While the Rambo UI is showing, the kills that scroll by on screen color marked players' names by
   their state. `KillScrollSymbols` adds the kill log's symbols, and is off by default. `KillScrollColors` turns the
   colors off.
+- **Sharp ground in game.** A new switch in the Minimap section stops distant ground from covering rivers and lakes
+  while you play. Off by default.
+- Needs RyLib 1.3.0.
 
 ## 1.4.0
 

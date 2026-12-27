@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using HoldfastGame;
 using UnityEngine;
@@ -17,7 +16,8 @@ namespace AdminHelper
 
         private static readonly List<Pending> Waiting = new List<Pending>();
         private static readonly List<PlayerSnapshot> Players = new List<PlayerSnapshot>();
-        private static readonly List<PlayerSnapshot> Mates = new List<PlayerSnapshot>();
+        private static readonly List<TeleportCandidate> Friends = new List<TeleportCandidate>();
+        private static readonly RegimentTarget Target = new RegimentTarget();
 
         public static void Register()
         {
@@ -34,7 +34,7 @@ namespace AdminHelper
         {
             Waiting.Clear();
             Players.Clear();
-            Mates.Clear();
+            Friends.Clear();
         }
 
         public static void Tick()
@@ -90,7 +90,7 @@ namespace AdminHelper
         {
             bool isRegiment;
             int destination = ResolveDestination(playerId, out isRegiment);
-            if (destination < 0)
+            if (destination == RegimentTarget.Nobody)
             {
                 Log.Warn("no living regiment mate or teammate to send player " + playerId + " to.");
                 return;
@@ -100,7 +100,7 @@ namespace AdminHelper
             if (client == null || client.pMenuPanel == null) return;
 
             client.pMenuPanel.ManualConsoleExecute("rc teleport " + playerId + " " + destination);
-            if (Settings.TeleportMessage.Value && client.clientAdminBroadcastMessageManager != null)
+            if (Settings.TeleportMessage.Value && GameAccess.IsAlive(playerId) && client.clientAdminBroadcastMessageManager != null)
             {
                 client.clientAdminBroadcastMessageManager.RequestPrivateMessage(playerId, AlertMessages.Teleported(isRegiment) + note);
             }
@@ -110,68 +110,36 @@ namespace AdminHelper
         {
             isRegiment = false;
             RoundPlayer target = GameAccess.ResolvePlayer(playerId);
-            if (target == null || target.PlayerStartData == null) return -1;
+            if (target == null || target.PlayerStartData == null) return RegimentTarget.Nobody;
 
-            FactionCountry faction = target.PlayerStartData.Faction;
-            PlayerClass type = target.PlayerStartData.ClassType;
-            string tag = Tag(target);
+            CollectFriends(target);
 
+            TeleportCandidate player = new TeleportCandidate();
+            player.PlayerId = playerId;
+            player.Position = (target.PlayerTransformData == null) ? Vector3.zero : target.PlayerTransformData.position;
+            player.Class = target.PlayerStartData.ClassType;
+            player.Tag = Tag(target);
+            return Target.Pick(player, Friends, out isRegiment);
+        }
+
+        private static void CollectFriends(RoundPlayer target)
+        {
+            Friends.Clear();
             GameAccess.CollectPlayers(Players);
-
-            Mates.Clear();
-            PlayerSnapshot nearest = default(PlayerSnapshot);
-            float nearestDistance = float.MaxValue;
-            bool found = false;
-
-            Vector3 origin = (target.PlayerTransformData == null) ? Vector3.zero : target.PlayerTransformData.position;
 
             for (int i = 0; i < Players.Count; i++)
             {
                 PlayerSnapshot player = Players[i];
-                if (player.PlayerId == playerId || player.Faction != faction) continue;
+                if (player.PlayerId == target.NetworkPlayerID || player.Faction != target.PlayerStartData.Faction) continue;
 
-                if (tag.Length > 0 && player.Class == type && string.Equals(Tag(player.Player), tag, StringComparison.Ordinal))
-                {
-                    Mates.Add(player);
-                }
-
-                float distance = (player.Position - origin).sqrMagnitude;
-                if (distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    nearest = player;
-                    found = true;
-                }
+                TeleportCandidate friend = new TeleportCandidate();
+                friend.PlayerId = player.PlayerId;
+                friend.Position = player.Position;
+                friend.Class = player.Class;
+                friend.Tag = Tag(player.Player);
+                friend.AliveSeconds = player.Player.PlayerBase.TimeSinceSpawned;
+                Friends.Add(friend);
             }
-
-            Players.Clear();
-
-            isRegiment = Mates.Count > 0;
-            if (isRegiment) return Middle(Mates);
-
-            return found ? nearest.PlayerId : -1;
-        }
-
-        private static int Middle(List<PlayerSnapshot> mates)
-        {
-            Vector3 center = Vector3.zero;
-            for (int i = 0; i < mates.Count; i++) center += mates[i].Position;
-            center /= mates.Count;
-
-            int best = mates[0].PlayerId;
-            float bestDistance = float.MaxValue;
-
-            for (int i = 0; i < mates.Count; i++)
-            {
-                float distance = (mates[i].Position - center).sqrMagnitude;
-                if (distance >= bestDistance) continue;
-
-                bestDistance = distance;
-                best = mates[i].PlayerId;
-            }
-
-            mates.Clear();
-            return best;
         }
 
         private static string Tag(RoundPlayer player)

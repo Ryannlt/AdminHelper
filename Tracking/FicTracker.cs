@@ -49,7 +49,7 @@ namespace AdminHelper
 
         public static bool IsFicKill(int killerId)
         {
-            return IsOn && Settings.FicKillLogMark.Value && Shots.IsRecentShot(killerId, Time.time);
+            return IsOn && Shots.IsRecentShot(killerId, Time.time);
         }
 
         private static bool IsInMelee(int playerId)

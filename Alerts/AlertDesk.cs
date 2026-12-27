@@ -69,7 +69,7 @@ namespace AdminHelper
             if (mark.Teamkill) RaiseKill(AlertKind.Teamkill, killer, victim);
             if (mark.Multicharge) RaiseKill(AlertKind.OutOfSpacing, killer, victim);
             if (mark.Fic) RaiseKill(AlertKind.Fic, killer, victim);
-            if (!mark.Teamkill && !mark.Multicharge && !mark.Fic) RaiseRamboKill(killer, victim);
+            if (!mark.Teamkill && !IsCovered(mark)) RaiseRamboKill(killer, victim);
         }
 
         public static void Fic(int shooterId)
@@ -83,7 +83,7 @@ namespace AdminHelper
 
             for (int i = 0; i < watched.Count; i++)
             {
-                if (WorldLayer.Tag(watched[i]) != RamboTag.Rambo || watched[i].Danger < Settings.AlertDangerIndex.Value) continue;
+                if (!IsRambo(watched[i]) || watched[i].Danger < Settings.AlertDangerIndex.Value) continue;
                 if (Rambos.IsNew(watched[i].PlayerId, Settings.AlertDangerAgainSeconds.Value, Time.time)) Raise(AboutRambo(AlertKind.RamboDanger, watched[i]));
             }
         }
@@ -118,11 +118,22 @@ namespace AdminHelper
         private static void RaiseRamboKill(ClientRoundPlayer killer, ClientRoundPlayer victim)
         {
             ScoredPlayer scored;
-            if (!AdminHelperMod.TryScored(killer.NetworkPlayerID, out scored) || WorldLayer.Tag(scored) != RamboTag.Rambo) return;
+            if (!AdminHelperMod.TryScored(killer.NetworkPlayerID, out scored) || !IsRambo(scored)) return;
 
             AlertEvent raised = AboutRambo(AlertKind.Rambo, scored);
             raised.Victim = Describe(victim);
             Raise(raised);
+        }
+
+        private static bool IsCovered(KillMark mark)
+        {
+            return (mark.Fic && Settings.AlertsFor(AlertKind.Fic)) || (mark.Multicharge && Settings.AlertsFor(AlertKind.OutOfSpacing));
+        }
+
+        private static bool IsRambo(ScoredPlayer scored)
+        {
+            scored.Fic = false;
+            return WorldLayer.Tag(scored) == RamboTag.Rambo;
         }
 
         private static AlertEvent AboutRambo(AlertKind kind, ScoredPlayer scored)
@@ -141,7 +152,7 @@ namespace AdminHelper
             limits.Seconds = Settings.AlertSeconds.Value;
             limits.GroupMeters = Settings.AlertGroupMeters.Value;
             Feed.Raise(raised, limits, Time.time);
-            Log.Info("alert raised: " + AlertText.NameOf(raised.Kind));
+            Log.Info("alert raised: " + AlertText.NameOf(raised.Kind) + (raised.Victim.HasValue ? " with a victim" : string.Empty));
         }
 
         private static AlertEvent About(AlertKind kind, RoundPlayer player)
@@ -212,12 +223,27 @@ namespace AdminHelper
             }
 
             AlertActions.Run(Order, card.Kind);
+            DropSettled(card);
             card.Finish(Order.Label + " sent");
         }
 
         private static void ReadyOrder(Alert card)
         {
             Order.Prepare(card, Settings.AlertActionFor(card.Kind), GameAccess.LifeOf);
+            foreach (Alert other in Feed.OthersAbout(card))
+            {
+                if (AlertOrder.Revives(Settings.AlertActionFor(other.Kind))) Order.AddVictims(other, GameAccess.LifeOf);
+            }
+        }
+
+        private static void DropSettled(Alert card)
+        {
+            if (Settings.AlertActionFor(card.Kind) != AlertAction.SlayAndRevive) return;
+
+            foreach (Alert other in Feed.OthersAbout(card))
+            {
+                if (AlertOrder.Revives(Settings.AlertActionFor(other.Kind)) && card.InvolvesAllOf(other)) Feed.Cards.Remove(other);
+            }
         }
     }
 }

@@ -23,6 +23,7 @@ namespace AdminHelper
 
         public static bool TeamkillOnly;
         public static bool IsGunKill;
+        public static bool IsHorseKill;
         public static KillLogInfo Latest;
 
         public static KillMark For(KillLogInfo info)
@@ -44,6 +45,7 @@ namespace AdminHelper
             Marks.Clear();
             TeamkillOnly = false;
             IsGunKill = false;
+            IsHorseKill = false;
             Latest = null;
         }
 
@@ -52,7 +54,7 @@ namespace AdminHelper
             Symbols.Clear();
             if (mark.Melee == MeleeTracker.State.InMelee) Symbols.Add(KillSymbol.Melee);
             if (mark.Multicharge) Symbols.Add(KillSymbol.Spacing);
-            if (mark.Fic) Symbols.Add(KillSymbol.Fic);
+            if (mark.Fic && Settings.FicKillLogMark.Value) Symbols.Add(KillSymbol.Fic);
             return Symbols;
         }
 
@@ -81,6 +83,7 @@ namespace AdminHelper
         {
             PlayerKilledPlayerScorableAction kill = scorableAction as PlayerKilledPlayerScorableAction;
             KillLogMarks.IsGunKill = kill != null && kill.KilledMethod == KilledMethod.FirearmWeapon;
+            KillLogMarks.IsHorseKill = scorableAction is PlayerKilledVehicleScorableAction || scorableAction is EnvironmentHitVehicleScorableAction;
             KillLogMarks.Latest = null;
         }
     }
@@ -108,7 +111,7 @@ namespace AdminHelper
 
             KillLogMarks.Record(info, mark);
             KillLogMarks.Latest = info;
-            AlertDesk.Kill(killer, victim, mark);
+            if (!KillLogMarks.IsHorseKill) AlertDesk.Kill(killer, victim, mark);
             Stamp(info, mark);
         }
 

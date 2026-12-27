@@ -251,6 +251,7 @@ namespace AdminHelper
             section.Toggle("Ships", RyLib.MapStyle.ShowShips, RyLib.StockIcon.Maps);
             section.Toggle("Hide ship crews", RyLib.MapStyle.HideCrew, RyLib.StockIcon.Players);
             section.Slider("Icon size", RyLib.MapStyle.IconSize, 10f, 40f, 1f, "0");
+            section.Toggle("Sharp ground in game", RyLib.MapStyle.SharpGround, RyLib.StockIcon.Maps);
         }
 
         private static void BuildSpectate(RyLib.Section section)

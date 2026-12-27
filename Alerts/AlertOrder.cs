@@ -15,6 +15,8 @@ namespace AdminHelper
         public readonly List<int> Offenders = new List<int>();
         public readonly List<int> Victims = new List<int>();
 
+        private readonly Dictionary<int, AlertKind> _causes = new Dictionary<int, AlertKind>();
+
         private AlertAction _action;
 
         public AlertAction OffenderAction
@@ -49,10 +51,29 @@ namespace AdminHelper
             _action = action;
             Offenders.Clear();
             Victims.Clear();
+            _causes.Clear();
             if (action == AlertAction.None) return;
 
             if (action != AlertAction.ReviveVictim) Collect(card.Players, PlayerLife.Alive, lifeOf, Offenders);
-            if (action == AlertAction.ReviveVictim || action == AlertAction.SlayAndRevive) Collect(card.Victims, PlayerLife.Dead, lifeOf, Victims);
+            AddVictims(card, lifeOf);
+        }
+
+        public void AddVictims(Alert card, Func<int, PlayerLife> lifeOf)
+        {
+            if (!Revives(_action)) return;
+
+            Collect(card.Victims, PlayerLife.Dead, lifeOf, Victims);
+            for (int i = 0; i < card.Victims.Count; i++) _causes[card.Victims[i].Id] = card.Kind;
+        }
+
+        public AlertKind CauseOf(int victimId)
+        {
+            return _causes[victimId];
+        }
+
+        public static bool Revives(AlertAction action)
+        {
+            return action == AlertAction.ReviveVictim || action == AlertAction.SlayAndRevive;
         }
 
         public static string NameOf(AlertAction action)
@@ -77,7 +98,7 @@ namespace AdminHelper
         {
             for (int i = 0; i < players.Count; i++)
             {
-                if (lifeOf(players[i].Id) == wanted) into.Add(players[i].Id);
+                if (lifeOf(players[i].Id) == wanted && !into.Contains(players[i].Id)) into.Add(players[i].Id);
             }
         }
     }

@@ -36,8 +36,8 @@ Steam\steamapps\common\Holdfast Nations At War\BepInEx\plugins\RyLib\RyLib.dll
 `BepInEx\LogOutput.log` contains these lines when both mods load:
 
 ```
-[Info   :   BepInEx] Loading [RyLib 1.2.0]
-[Info   :   BepInEx] Loading [AdminHelper 1.4.0]
+[Info   :   BepInEx] Loading [RyLib 1.3.0]
+[Info   :   BepInEx] Loading [AdminHelper 1.5.0]
 ```
 
 If they are missing, see [Troubleshooting](#troubleshooting).
@@ -197,6 +197,8 @@ Three keys work on the top card:
   `AlertGroupMeters` share a card, and the quick action then runs on all of them. The button shows how many.
 - Players are told what happened in a private message, such as "Slain by admin for FIC (firing your gun while in
   melee)." The victim is told why they were revived, and a teleported player where they were sent.
+- When a player is on several cards, the top card's Revive covers the people they killed on all of them. Slay + Revive
+  then clears their other cards too.
 - The quick action only shows when it can do something. Revive is gone once the victim is alive again, and a FIC shot that
   killed nobody only offers Slay.
 - With `AlertRamboDanger` on, a player marked RAMBO also raises an alert when their DGR reaches `AlertDangerIndex`. They
@@ -271,8 +273,15 @@ An expanded player row in the P menu has two extra admin buttons.
 
 | Button | Action |
 | --- | --- |
-| **Reg TP** | Teleports the player to the member of their regiment with the same class who is closest to the center of that group. If no one in the regiment has that class, the player goes to the closest friendly player. |
+| **Reg TP** | Teleports the player into the middle of their regiment's main group. |
 | **Rez + Reg TP** | Revives a dead player, waits for them to spawn, then does the same teleport. The teleport is canceled if they are not alive within four seconds. |
+
+The main group is the largest set of regiment members standing within 10 meters of each other.
+
+- **Type:** line infantry, skirmishers, cavalry and artillery go to their own kind first. Officers, flag bearers,
+  musicians and other support count as line infantry. If none of their kind is left, they go to the rest of the regiment.
+- **Fresh spawns:** members who spawned in the last 15 seconds are used only when nobody else in the regiment is alive.
+- **No regiment left:** the player goes to the closest friendly player.
 
 The player gets a private message that an admin teleported them to their regiment or to their closest teammate.
 `TeleportMessage` turns it off.
@@ -378,6 +387,7 @@ Clicking a crew member opens their player actions, and **Back to Ship** returns 
 | Remove Ship | Removes the ship and everyone aboard. Needs a second click within four seconds. |
 
 **Ships** and **Hide ship crews** in the Minimap section turn off the ships and the crew hiding.
+**Sharp ground in game** stops distant ground from covering rivers and lakes while you play, and costs some frame rate.
 
 ### Without an rc login
 

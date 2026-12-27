@@ -10,7 +10,7 @@ namespace AdminHelper
 
             for (int i = 0; i < order.Victims.Count; i++)
             {
-                GameAccess.Client.clientBannedPlayersManager.RequestPlayerRevive(order.Victims[i], AlertMessages.Revived(kind));
+                GameAccess.Client.clientBannedPlayersManager.RequestPlayerRevive(order.Victims[i], AlertMessages.Revived(order.CauseOf(order.Victims[i])));
             }
         }
 
