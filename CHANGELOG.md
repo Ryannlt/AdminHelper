@@ -8,6 +8,20 @@
 - **FIC.** A player who shoots while in a melee is tagged FIC in pink, and a kill from that shot gets red crossed
   muskets in the kill log. Artillery, officers' pistols, cavalry and skirmishers are exempt by default. The new FIC section in the
   Mods tab sets the exemptions, which shots count and how long the tag stays.
+- **Alerts.** Teamkills, FIC, OUT OF SPACING and RAMBO raise an alert under the kill scroll, with an `rc login`.
+  - `8` spectates the player while you are spectating or in free roam, `9` runs a quick action and `0` dismisses the
+    alert.
+  - The action is Revive for a teamkill or OUT OF SPACING, Slay + Revive for FIC or a kill by a
+    RAMBO, and Reg TP for a RAMBO in danger. Slay needs a second press. Each one can be changed.
+  - Players get a private message that says why an admin slew, slapped or revived them.
+  - A teamkill of someone in melee raises no alert unless `AlertTeamkillInMelee` is on.
+  - A new alert slides in and plays a sound from the game, the squad notification or a drum roll.
+  - RAMBO alerts come from a kill by a player marked RAMBO. `AlertRamboDanger` adds an alert when their DGR reaches
+    `AlertDangerIndex`, off by default.
+  - The new Alerts section in the Mods tab has a switch for each alert, the keys, the side of the screen and how long
+    an alert stays.
+- **Teleport message.** Reg TP and Rez + Reg TP tell the player that an admin teleported them. `TeleportMessage` turns
+  it off.
 - **Kill scroll.** While the Rambo UI is showing, the kills that scroll by on screen color marked players' names by
   their state. `KillScrollSymbols` adds the kill log's symbols, and is off by default. `KillScrollColors` turns the
   colors off.

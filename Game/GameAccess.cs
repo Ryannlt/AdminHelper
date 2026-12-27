@@ -250,7 +250,26 @@ namespace AdminHelper
             return true;
         }
 
-        private static string ResolveName(RoundPlayer player)
+        public static string ClassIcon(RoundPlayer player)
+        {
+            ClientGameManager game = (Client == null) ? null : Client.clientGameManager;
+            bool isFrontlines = game != null && game.CurrentRoundGameDetails != null && game.CurrentRoundGameDetails.FrontlinesMode;
+            return (isFrontlines ? "WW1_" : string.Empty) + player.PlayerStartData.ClassType;
+        }
+
+        public static bool IsAlive(int playerId)
+        {
+            RoundPlayer player = ResolvePlayer(playerId);
+            return player != null && player.PlayerBase != null && player.PlayerBase.SpawnedAndAlive;
+        }
+
+        public static PlayerLife LifeOf(int playerId)
+        {
+            if (ResolvePlayer(playerId) == null) return PlayerLife.Gone;
+            return IsAlive(playerId) ? PlayerLife.Alive : PlayerLife.Dead;
+        }
+
+        public static string ResolveName(RoundPlayer player)
         {
             RoundPlayerInformation info = player.PlayerRoundInformation;
             if (info == null || info.InitialDetails == null) return "Player " + player.NetworkPlayerID;

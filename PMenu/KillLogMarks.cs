@@ -108,6 +108,7 @@ namespace AdminHelper
 
             KillLogMarks.Record(info, mark);
             KillLogMarks.Latest = info;
+            AlertDesk.Kill(killer, victim, mark);
             Stamp(info, mark);
         }
 

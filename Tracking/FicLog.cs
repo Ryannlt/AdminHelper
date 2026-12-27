@@ -32,15 +32,21 @@ namespace AdminHelper
             _tags.Clear();
         }
 
-        public void Fire(int shooterId, FicShots counted, float now)
+        public bool Fire(int shooterId, FicShots counted, float now)
         {
             _shots[shooterId] = now;
-            if (counted == FicShots.AllShots) _tags[shooterId] = now;
+            if (counted != FicShots.AllShots) return false;
+
+            _tags[shooterId] = now;
+            return true;
         }
 
-        public void Hit(int shooterId, float now)
+        public bool Hit(int shooterId, float now)
         {
-            if (IsRecentShot(shooterId, now)) _tags[shooterId] = now;
+            if (!IsRecentShot(shooterId, now)) return false;
+
+            _tags[shooterId] = now;
+            return true;
         }
 
         public static bool CountsHit(FicShots counted, bool isKill)

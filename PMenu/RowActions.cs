@@ -43,7 +43,7 @@ namespace AdminHelper
             {
                 Pending pending = Waiting[i];
 
-                if (IsAlive(pending.PlayerId))
+                if (GameAccess.IsAlive(pending.PlayerId))
                 {
                     Waiting.RemoveAt(i);
                     SendToRegiment(pending.PlayerId);
@@ -59,7 +59,7 @@ namespace AdminHelper
 
         private static void ReviveThenSend(int playerId)
         {
-            if (IsAlive(playerId))
+            if (GameAccess.IsAlive(playerId))
             {
                 SendToRegiment(playerId);
                 return;
@@ -68,7 +68,7 @@ namespace AdminHelper
             ClientComponentReferenceManager client = GameAccess.Client;
             if (client == null || client.clientBannedPlayersManager == null) return;
 
-            client.clientBannedPlayersManager.RequestPlayerRevive(playerId, "AdminHelper revive and teleport");
+            client.clientBannedPlayersManager.RequestPlayerRevive(playerId, "Revived by admin.");
 
             for (int i = 0; i < Waiting.Count; i++)
             {
@@ -83,7 +83,13 @@ namespace AdminHelper
 
         private static void SendToRegiment(int playerId)
         {
-            int destination = ResolveDestination(playerId);
+            SendToRegiment(playerId, string.Empty);
+        }
+
+        internal static void SendToRegiment(int playerId, string note)
+        {
+            bool isRegiment;
+            int destination = ResolveDestination(playerId, out isRegiment);
             if (destination < 0)
             {
                 Log.Warn("no living regiment mate or teammate to send player " + playerId + " to.");
@@ -94,11 +100,16 @@ namespace AdminHelper
             if (client == null || client.pMenuPanel == null) return;
 
             client.pMenuPanel.ManualConsoleExecute("rc teleport " + playerId + " " + destination);
+            if (Settings.TeleportMessage.Value && client.clientAdminBroadcastMessageManager != null)
+            {
+                client.clientAdminBroadcastMessageManager.RequestPrivateMessage(playerId, AlertMessages.Teleported(isRegiment) + note);
+            }
         }
 
-        private static int ResolveDestination(int playerId)
+        private static int ResolveDestination(int playerId, out bool isRegiment)
         {
-            RoundPlayer target = Resolve(playerId);
+            isRegiment = false;
+            RoundPlayer target = GameAccess.ResolvePlayer(playerId);
             if (target == null || target.PlayerStartData == null) return -1;
 
             FactionCountry faction = target.PlayerStartData.Faction;
@@ -135,7 +146,8 @@ namespace AdminHelper
 
             Players.Clear();
 
-            if (Mates.Count > 0) return Middle(Mates);
+            isRegiment = Mates.Count > 0;
+            if (isRegiment) return Middle(Mates);
 
             return found ? nearest.PlayerId : -1;
         }
@@ -170,20 +182,6 @@ namespace AdminHelper
             if (info == null || info.InitialDetails == null) return string.Empty;
 
             return TextSearch.Normalize(info.InitialDetails.RegimentTag);
-        }
-
-        private static RoundPlayer Resolve(int playerId)
-        {
-            ClientComponentReferenceManager client = GameAccess.Client;
-            if (client == null || client.clientRoundPlayerManager == null) return null;
-
-            return client.clientRoundPlayerManager.ResolveRoundPlayer(playerId);
-        }
-
-        private static bool IsAlive(int playerId)
-        {
-            RoundPlayer player = Resolve(playerId);
-            return player != null && player.PlayerBase != null && player.PlayerBase.SpawnedAndAlive;
         }
     }
 }

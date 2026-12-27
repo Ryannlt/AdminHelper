@@ -70,6 +70,7 @@ namespace AdminHelper
             MeleeTracker.Reset();
             CavalryTracker.Reset();
             FicTracker.Reset();
+            AlertDesk.Reset();
             RowActions.Reset();
             Tracker.Reset();
             _flags.Reset();
@@ -99,6 +100,7 @@ namespace AdminHelper
         {
             Settings.PollForExternalEdits();
             RowActions.Tick();
+            AlertDesk.Tick();
 
             if (!Settings.Enabled.Value)
             {
@@ -125,6 +127,7 @@ namespace AdminHelper
             MeleeTracker.Tick();
             CavalryTracker.Tick();
             KillLogTabs.Warm();
+            AlertDesk.Prepare();
 
             _accumulator += Time.deltaTime;
 
@@ -134,6 +137,7 @@ namespace AdminHelper
                 Tracker.Tick(_accumulator);
                 _accumulator = 0f;
                 Remember();
+                AlertDesk.Watch(Tracker.Watched);
             }
 
             if (CanReveal()) RamboSpectate.Poll(Tracker.Watched);
@@ -164,6 +168,13 @@ namespace AdminHelper
                         return false;
                 }
             }
+        }
+
+        internal static bool TryScored(int playerId, out ScoredPlayer scored)
+        {
+            int index = Tracker.Watched.FindIndex(player => player.PlayerId == playerId);
+            scored = (index < 0) ? default(ScoredPlayer) : Tracker.Watched[index];
+            return index >= 0;
         }
 
         internal static bool TryStateColor(int playerId, out Color color)

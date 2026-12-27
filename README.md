@@ -168,6 +168,44 @@ Cannons and dry fire never count. By default these are not marked:
 A kill by a FIC shot also gets red crossed muskets in the kill log, whatever `FicShots` is. `FicKillLogMark` turns that
 off, and `FicEnabled` turns off the whole check.
 
+## Alerts
+
+An alert card shows under the kill scroll when something may need an admin. It names the player, their class and their
+faction. Alerts need an `rc login` and show while the Rambo UI is showing. `AlertsWithoutUi` shows them without it.
+
+| Alert | Raised by | Quick action |
+| --- | --- | --- |
+| TEAMKILL | A teamkill, unless the victim was in melee. `AlertTeamkillInMelee` includes those. | Revive the victim |
+| FIC | A shot that gives a player the [FIC](#fic) tag. | Slay the shooter and revive the victim |
+| OUT OF SPACING | A mounted kill with the [multicharge mark](#multicharge-mark). | Revive the victim |
+| RAMBO, after a kill | A player marked RAMBO who kills an enemy. | Slay the player and revive the victim |
+| RAMBO, in danger | A player marked RAMBO with a high DGR, without a kill. Off until you turn on `AlertRamboDanger`. | Reg TP |
+
+Three keys work on the top card:
+
+| Key | Does |
+| --- | --- |
+| `8` | Spectates the player. Press it again for the next player when the card has several. Only offered while you are spectating or in free roam. |
+| `9` | Runs the quick action. Slay and Slap need a second press within three seconds. |
+| `0` | Dismisses the card. |
+
+- New cards join at the bottom. Three show at once, and the rest wait for up to a minute.
+- A new card slides in from the side and plays the game's squad notification, or a drum roll if you pick it in
+  `AlertSound`. `AlertVolume` sets how loud it is, and 0 turns it off.
+- A card stays for `AlertSeconds`, and the top one also stays while you spectate its player.
+- Repeats count up on the same card, as in **FIC x3**. Players of one faction who do the same thing within
+  `AlertGroupMeters` share a card, and the quick action then runs on all of them. The button shows how many.
+- Players are told what happened in a private message, such as "Slain by admin for FIC (firing your gun while in
+  melee)." The victim is told why they were revived, and a teleported player where they were sent.
+- The quick action only shows when it can do something. Revive is gone once the victim is alive again, and a FIC shot that
+  killed nobody only offers Slay.
+- With `AlertRamboDanger` on, a player marked RAMBO also raises an alert when their DGR reaches `AlertDangerIndex`. They
+  raise the next one only after `AlertDangerAgainSeconds` below it.
+
+Each alert has its own switch and its own choice of action: None, Revive, Slay, Slay + Revive, Slap
+or Reg TP. `AlertPlace` moves the
+cards to the left side, above the minimap.
+
 ## P menu
 
 ### Settings
@@ -189,6 +227,7 @@ holds switches, sliders, dropdowns and text boxes for the same values as the con
 | Flags | The four flag settings |
 | Players Tab | Search parts, row buttons, Rules tab |
 | Kill Log | Kill log marks, teamkill filter, color key, colors without Rambo UI, symbols and colors in kill scroll |
+| Alerts | Alerts, alerts without Rambo UI, a switch and an action for each alert, side, sound, volume, seconds shown, sharing distance, danger alert, danger index and repeat time, the three keys |
 | Minimap | Minimap tab, ships, hide ship crews, icon size |
 | Spectate | Previous and next keys |
 | Glow | Glow style from RyLib |
@@ -234,6 +273,9 @@ An expanded player row in the P menu has two extra admin buttons.
 | --- | --- |
 | **Reg TP** | Teleports the player to the member of their regiment with the same class who is closest to the center of that group. If no one in the regiment has that class, the player goes to the closest friendly player. |
 | **Rez + Reg TP** | Revives a dead player, waits for them to spawn, then does the same teleport. The teleport is canceled if they are not alive within four seconds. |
+
+The player gets a private message that an admin teleported them to their regiment or to their closest teammate.
+`TeleportMessage` turns it off.
 
 Both buttons use the game's revive request and `rc teleport`. `RowActionsEnabled` removes them.
 
@@ -459,6 +501,7 @@ edit the settings in game.
 | `RegimentSearchEnabled` | `true` | Regiment tag search in the players tab. |
 | `FactionSearchEnabled` | `true` | Faction and side search in the players tab. |
 | `RowActionsEnabled` | `true` | Reg TP and Rez + Reg TP buttons on player rows. |
+| `TeleportMessage` | `true` | Private message to a player that Reg TP teleports. |
 | `ShowRulesTab` | `false` | Shows the game's Rules tab. |
 | `MeleeMarkerEnabled` | `true` | Crossed swords on melee kills in the kill log. |
 | `TeamkillFilterEnabled` | `true` | Teamkill toggle and `tk` search in the kill log. |
@@ -485,6 +528,26 @@ edit the settings in game.
 | `FicExemptSkirmishers` | `true` | Riflemen and light infantry are never marked FIC. |
 | `FicTagSeconds` | `10` | Seconds the FIC tag stays after the shot. |
 | `FicKillLogMark` | `true` | Red crossed muskets on FIC kills in the kill log. |
+| `AlertsEnabled` | `true` | Alerts on screen. |
+| `AlertsWithoutUi` | `false` | Alerts while the Rambo UI is not showing too. |
+| `AlertPlace` | `Right` | Side of the screen the alerts are on: `Right` or `Left`. |
+| `AlertSound` | `SquadNotification` | Sound of a new alert: `SquadNotification` or `DrumRoll`. |
+| `AlertVolume` | `100` | Volume of the alert sound in percent, on top of the game's own volume settings. |
+| `AlertSeconds` | `15` | Seconds an alert stays. |
+| `AlertGroupMeters` | `15` | Distance within which players share an alert. |
+| `AlertTeamkill`, `AlertFic`, `AlertOutOfSpacing`, `AlertRambo` | `true` | A switch for each alert. |
+| `AlertTeamkillInMelee` | `false` | Teamkill alerts when the victim was in melee too. |
+| `AlertRamboDanger` | `false` | RAMBO alerts for high danger without a kill. |
+| `AlertDangerIndex` | `50` | DGR at which `AlertRamboDanger` raises an alert. |
+| `AlertDangerAgainSeconds` | `30` | Seconds below that DGR, or without the RAMBO tag, before a player can raise another danger alert. |
+| `AlertTeamkillAction` | `ReviveVictim` | Quick action on a teamkill: `None`, `ReviveVictim`, `SlayPlayer`, `SlayAndRevive`, `SlapPlayer` or `RegimentTeleport`. |
+| `AlertFicAction` | `SlayAndRevive` | Quick action on FIC. |
+| `AlertOutOfSpacingAction` | `ReviveVictim` | Quick action on OUT OF SPACING. |
+| `AlertRamboKillAction` | `SlayAndRevive` | Quick action when a RAMBO kills an enemy. |
+| `AlertRamboDangerAction` | `RegimentTeleport` | Quick action on a RAMBO in danger. |
+| `AlertSpectateKey` | `Alpha8` | Spectates the player on the top alert. |
+| `AlertActionKey` | `Alpha9` | Runs the top alert's quick action. |
+| `AlertDismissKey` | `Alpha0` | Dismisses the top alert. |
 | `MapEnabled` | `true` | Shows the Minimap tab in the P menu. |
 
 Glow style, map icon size, ships and crew hiding are set in
@@ -564,6 +627,7 @@ The `.csproj` is for IDE support. `build.ps1` calls `csc` directly.
 | --- | --- |
 | `Core` | Plugin entry point, driver, settings, logging, overlay hotkey and rambo spectating. |
 | `Game` | Game reads: player snapshots, faction and round lookups, text matching. |
+| `Alerts` | Alert cards, their keys and quick actions. |
 | `Tracking` | Isolation, formation, melee, AFK and flag tracking. |
 | `Overlay` | World marks, minimap flags and the map layer, drawn through RyLib. |
 | `PMenu` | Mods tab settings, player search, kill log, color key and row actions. |

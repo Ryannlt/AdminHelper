@@ -32,12 +32,13 @@ namespace AdminHelper
             shooter.IsOfficer = player.PlayerBase.IsOfficer;
             if (FicLog.IsExempt(shooter, Exemptions())) return;
 
-            Shots.Fire(shooterId, Settings.FicShots.Value, Time.time);
+            if (Shots.Fire(shooterId, Settings.FicShots.Value, Time.time)) AlertDesk.Fic(shooterId);
         }
 
         public static void Hit(int shooterId, bool isKill)
         {
-            if (IsOn && FicLog.CountsHit(Settings.FicShots.Value, isKill)) Shots.Hit(shooterId, Time.time);
+            if (!IsOn || !FicLog.CountsHit(Settings.FicShots.Value, isKill)) return;
+            if (Shots.Hit(shooterId, Time.time)) AlertDesk.Fic(shooterId);
         }
 
         public static bool IsTagged(int playerId)

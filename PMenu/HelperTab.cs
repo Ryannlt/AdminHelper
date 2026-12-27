@@ -30,6 +30,7 @@ namespace AdminHelper
             tab.Section(AdminHelperMod.Guid, "Flags", BuildFlags);
             tab.Section(AdminHelperMod.Guid, "Players Tab", BuildPlayers);
             tab.Section(AdminHelperMod.Guid, "Kill Log", BuildKillLog);
+            tab.Section(AdminHelperMod.Guid, "Alerts", BuildAlerts);
             tab.Section(AdminHelperMod.Guid, "Minimap", BuildMinimap);
             tab.Section(AdminHelperMod.Guid, "Spectate", BuildSpectate);
             tab.Section(AdminHelperMod.Guid, "Glow", BuildGlow);
@@ -198,6 +199,7 @@ namespace AdminHelper
             section.Toggle("Regiment search", Settings.RegimentSearchEnabled, RyLib.StockIcon.Regiment);
             section.Toggle("Faction search", Settings.FactionSearchEnabled, RyLib.StockIcon.Shield);
             section.Toggle("Row buttons", Settings.RowActionsEnabled, RyLib.StockIcon.Admin);
+            section.Toggle("Teleport message", Settings.TeleportMessage, RyLib.StockIcon.Admin);
             section.Toggle("Rules tab", Settings.ShowRulesTab, RyLib.StockIcon.Rules);
         }
 
@@ -209,6 +211,38 @@ namespace AdminHelper
             section.Toggle("Colors without Rambo UI", Settings.KillLogColorsWithoutUi, RyLib.StockIcon.Skull);
             section.Toggle("Symbols in kill scroll", Settings.KillScrollSymbols, RyLib.StockIcon.Skull);
             section.Toggle("Colors in kill scroll", Settings.KillScrollColors, RyLib.StockIcon.Skull);
+        }
+
+        private static void BuildAlerts(RyLib.Section section)
+        {
+            section.Toggle("Alerts", Settings.AlertsEnabled, RyLib.StockIcon.Shield);
+            section.Toggle("Alerts without Rambo UI", Settings.AlertsWithoutUi, RyLib.StockIcon.Shield);
+            section.Toggle("Teamkill", Settings.AlertTeamkill, RyLib.StockIcon.Skull);
+            section.Toggle("Teamkill in melee", Settings.AlertTeamkillInMelee, RyLib.StockIcon.Skull);
+            section.Toggle("FIC", Settings.AlertFic, RyLib.StockIcon.Skull);
+            section.Toggle("Out of spacing", Settings.AlertOutOfSpacing, RyLib.StockIcon.Skull);
+            section.Toggle("Rambo kill", Settings.AlertRambo, RyLib.StockIcon.Players);
+            section.Toggle("Rambo in danger", Settings.AlertRamboDanger, RyLib.StockIcon.Players);
+            section.Dropdown("Teamkill action", Settings.AlertTeamkillAction, AlertOrder.NameOf);
+            section.Dropdown("FIC action", Settings.AlertFicAction, AlertOrder.NameOf);
+            section.Dropdown("Out of spacing action", Settings.AlertOutOfSpacingAction, AlertOrder.NameOf);
+            section.Dropdown("Rambo kill action", Settings.AlertRamboKillAction, AlertOrder.NameOf);
+            section.Dropdown("Rambo danger action", Settings.AlertRamboDangerAction, AlertOrder.NameOf);
+            section.Dropdown("Side", Settings.AlertPlace, AlertPlaceText);
+            section.Dropdown("Sound", Settings.AlertSound, AlertSounds.NameOf);
+            section.Slider("Sound volume (%)", Settings.AlertVolume, 0f, 100f, 5f, "0");
+            section.Slider("Seconds shown", Settings.AlertSeconds, 5f, 60f, 1f, "0");
+            section.Slider("Share a card within (m)", Settings.AlertGroupMeters, 0f, 50f, 1f, "0");
+            section.Slider("Danger index", Settings.AlertDangerIndex, 1f, 100f, 1f, "0");
+            section.Slider("Danger again after (s)", Settings.AlertDangerAgainSeconds, 0f, 120f, 5f, "0");
+            section.TextField("Spectate key", Settings.AlertSpectateKey);
+            section.TextField("Action key", Settings.AlertActionKey);
+            section.TextField("Dismiss key", Settings.AlertDismissKey);
+        }
+
+        private static string AlertPlaceText(AlertPlace place)
+        {
+            return (place == AlertPlace.Left) ? "Left" : "Right";
         }
 
         private static void BuildMinimap(RyLib.Section section)
