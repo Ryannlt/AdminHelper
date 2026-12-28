@@ -1,8 +1,8 @@
 {
   "name": "AdminHelper",
-  "version_number": "1.5.0",
+  "version_number": "1.5.1",
   "website_url": "https://github.com/Ryannlt/AdminHelper",
-  "description": "A tool to assist in event admining. Highlights players who are ramboing, highlights CTF flags, grays out players standing still, finds players by class or regiment, marks melee kills in the kill log, and adds a battle map with ships.",
+  "description": "A tool for event admins, with player marks that need an admin login. Highlights ramboing players and CTF flags, grays out players standing still, finds players by class or regiment, marks melee kills in the kill log, and adds a battle map with ships.",
   "dependencies": [
     "HoldfastModding-BepInExPack_Holdfast-5.4.2305",
     "Ryanlt-RyLib-1.3.0"

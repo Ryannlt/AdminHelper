@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- **Admin login is always required.** The `RequireAdminLogin` setting is gone, so the overlay only shows other players
+  after an `rc login`. A line left in an older config file does nothing.
+- **License.** AdminHelper is now under the GPL 3.0 with a few exceptions. Earlier versions stay under MIT.
+
 ## 1.5.0
 
 - **Broken cavalry units.** When losses leave a unit with fewer than three riders, the riders left can finish their

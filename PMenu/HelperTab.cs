@@ -70,7 +70,7 @@ namespace AdminHelper
 
         private static bool HintVisible()
         {
-            return Showing(Settings.RamboUi.Value) && AdminHelperMod.CanReveal();
+            return Showing(Settings.RamboUi.Value) && GameAccess.IsLoggedInAdmin;
         }
 
         private static bool RulesVisible()

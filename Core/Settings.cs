@@ -11,7 +11,6 @@ namespace AdminHelper
     {
         public static ConfigEntry<bool> Enabled;
         public static ConfigEntry<float> TickHz;
-        public static ConfigEntry<bool> RequireAdminLogin;
 
         public static ConfigEntry<float> ClusterNearMeters;
         public static ConfigEntry<float> ClusterFarMeters;
@@ -146,8 +145,6 @@ namespace AdminHelper
                 "Master switch. Turning this off stops the scorer as well as the HUD.");
             TickHz = config.Bind("General", "TickHz", 5f,
                 "Scoring ticks per second. Higher costs more and buys nothing.");
-            RequireAdminLogin = config.Bind("General", "RequireAdminLogin", true,
-                "Only show other players once the server has authenticated an 'rc login'. Turning this off makes the mod a wallhack.");
 
             ClusterNearMeters = config.Bind("Isolation", "ClusterNearMeters", 10f,
                 "Distance from the midpoint of your two nearest mates at which isolation starts counting.");
@@ -211,7 +208,7 @@ namespace AdminHelper
             ShowLabels = config.Bind("Display", "ShowLabels", true,
                 "Draw the floating name and score label over each watched player. Flag labels have their own switch, ShowFlagLabels.");
             ShowGlow = config.Bind("Display", "ShowGlow", true,
-                "Glow around watched players and flags in their color, visible through walls and terrain.");
+                "Glow around watched players and flags in their color, visible to a logged-in admin through walls and terrain. Always needs an rc login.");
             MaxLabels = config.Bind("Display", "MaxLabels", 12,
                 "Most floating labels drawn at once, worst first.");
             RamboUi = config.Bind("Display", "RamboUi", RamboUiMode.Off,
@@ -487,7 +484,7 @@ namespace AdminHelper
         {
             get
             {
-                if (!AdminHelperMod.CanReveal()) return false;
+                if (!GameAccess.IsLoggedInAdmin) return false;
                 return RamboUi.Value != RamboUiMode.Off || (KillLogColorsWithoutUi != null && KillLogColorsWithoutUi.Value);
             }
         }

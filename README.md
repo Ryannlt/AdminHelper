@@ -235,7 +235,7 @@ holds switches, sliders, dropdowns and text boxes for the same values as the con
 | Glow | Glow style from RyLib |
 | General | Enabled, reset to defaults, scoring per second |
 
-Hovering over a setting for a moment shows what it does. `RequireAdminLogin` is only in the config file.
+Hovering over a setting for a moment shows what it does.
 
 **Reset to defaults** in the General section puts every AdminHelper setting back to its default, along with the
 glow and map settings from RyLib shown in the tab. It needs a second click within four seconds.
@@ -450,9 +450,8 @@ classes.
 
 ## Admin only
 
-Other players are shown only after the server accepts your `rc login`. Setting `RequireAdminLogin` to `false`
-removes this check for testing with bots on your own server. With it off, every player is shown to anyone
-running the mod. The Minimap tab ignores this setting and never shows the other team without an `rc login`.
+Other players are shown only after the server accepts your `rc login`, and no setting changes that. Without one, the
+only positions the mod shows are your own team's on the Minimap tab.
 
 ## Settings
 
@@ -466,7 +465,6 @@ edit the settings in game.
 | --- | --- | --- |
 | `Enabled` | `true` | Turns the whole mod on or off, scoring included. |
 | `TickHz` | `5` | Scoring updates per second. |
-| `RequireAdminLogin` | `true` | Only show other players after an `rc login`. |
 | `ClusterNearMeters` | `10` | Distance from the two nearest teammates where isolation starts. |
 | `ClusterFarMeters` | `30` | Distance where isolation reaches the maximum. |
 | `RiseSeconds` | `6` | Time constant for the score rising. |
@@ -503,7 +501,7 @@ edit the settings in game.
 | `ShowFicTag` | `true` | Shows players marked FIC. |
 | `ShowRings` | `true` | Ring under each marked player. |
 | `ShowLabels` | `true` | Label above each marked player. |
-| `ShowGlow` | `true` | Glow on marked players and flags, visible through walls. |
+| `ShowGlow` | `true` | Glow on marked players and flags, visible through walls. Requires an `rc login`. |
 | `MaxLabels` | `12` | Most labels shown at once, worst first. |
 | `SpectateNextKey` | `RightBracket` | Spectates the next marked player. |
 | `SpectatePrevKey` | `LeftBracket` | Spectates the previous marked player. |

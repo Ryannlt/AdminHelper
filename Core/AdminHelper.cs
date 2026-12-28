@@ -6,12 +6,12 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyFileVersion("1.5.1.0")]
 
 namespace AdminHelper
 {
-    [BepInPlugin(Guid, "AdminHelper", "1.5.0")]
+    [BepInPlugin(Guid, "AdminHelper", "1.5.1")]
     [BepInDependency(RyLib.RyLibPlugin.Guid, "1.3.0")]
     public class AdminHelperMod : BaseUnityPlugin
     {
@@ -52,8 +52,7 @@ namespace AdminHelper
             EnsureDriver();
             PatchPMenu();
 
-            Log.Info("Ready. Toggle key " + Settings.ToggleKeyCode + ", overlay " + Settings.RamboUi.Value +
-                     ", RequireAdminLogin=" + Settings.RequireAdminLogin.Value);
+            Log.Info("Ready. Toggle key " + Settings.ToggleKeyCode + ", overlay " + Settings.RamboUi.Value);
         }
 
         private void OnDestroy()
@@ -140,16 +139,16 @@ namespace AdminHelper
                 AlertDesk.Watch(Tracker.Watched);
             }
 
-            if (CanReveal()) RamboSpectate.Poll(Tracker.Watched);
+            if (GameAccess.IsLoggedInAdmin) RamboSpectate.Poll(Tracker.Watched);
 
             bool visible = OverlayVisible;
-            bool worldFlags = CanReveal() && visible && Settings.FlagHighlightEnabled.Value;
+            bool worldFlags = GameAccess.IsLoggedInAdmin && visible && Settings.FlagHighlightEnabled.Value;
             bool mapFlags = Settings.FlagHighlightEnabled.Value && Settings.FlagMinimapMarkers.Value;
-            bool pageFlags = CanReveal() && Settings.FlagHighlightEnabled.Value && Settings.MapEnabled.Value;
+            bool pageFlags = GameAccess.IsLoggedInAdmin && Settings.FlagHighlightEnabled.Value && Settings.MapEnabled.Value;
             if (worldFlags || mapFlags || pageFlags) _flags.Tick();
             else _flags.Flags.Clear();
 
-            _world.Visible = CanReveal() && visible;
+            _world.Visible = GameAccess.IsLoggedInAdmin && visible;
             _world.ShowFlags = worldFlags;
             _map.Visible = mapFlags;
         }
@@ -218,11 +217,6 @@ namespace AdminHelper
             }
 
             for (int i = 0; i < Stale.Count; i++) Recent.Remove(Stale[i]);
-        }
-
-        internal static bool CanReveal()
-        {
-            return !Settings.RequireAdminLogin.Value || GameAccess.IsLoggedInAdmin;
         }
     }
 }

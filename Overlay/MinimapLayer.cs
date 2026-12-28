@@ -24,7 +24,7 @@ namespace AdminHelper
         {
             if (!Visible) return;
 
-            bool always = Settings.FlagMinimapAlways.Value && AdminHelperMod.CanReveal();
+            bool always = Settings.FlagMinimapAlways.Value && GameAccess.IsLoggedInAdmin;
 
             List<FlagMark> flags = _flags.Flags;
             for (int i = 0; i < flags.Count; i++)
