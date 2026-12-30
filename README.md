@@ -14,7 +14,7 @@ tab. See [Admin only](#admin-only).
 
 ### Mod manager
 
-Install AdminHelper with [r2modman](https://r2modman.com/) or Thunderstore Mod Manager and start the game from the
+Install AdminHelper with [r2modman](https://github.com/ebkr/r2modmanPlus/releases) or Thunderstore Mod Manager and start the game from the
 manager. BepInEx and [RyLib](https://github.com/Ryannlt/RyLib) are installed with it.
 
 ### Manual
