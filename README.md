@@ -37,7 +37,7 @@ Steam\steamapps\common\Holdfast Nations At War\BepInEx\plugins\RyLib\RyLib.dll
 
 ```
 [Info   :   BepInEx] Loading [RyLib 1.3.0]
-[Info   :   BepInEx] Loading [AdminHelper 1.5.0]
+[Info   :   BepInEx] Loading [AdminHelper 1.5.2]
 ```
 
 If they are missing, see [Troubleshooting](#troubleshooting).
@@ -148,6 +148,11 @@ A player who fires a gun while in a melee is marked FIC in pink for `FicTagSecon
 same rules as the [melee mark](#melee-mark), so everyone within `MeleeChainMeters` of the fight counts. With
 `FicChainedMelee` off, only players who hit, blocked or were hit themselves count.
 
+The melee also needs a living enemy in it. An enemy within `MeleeChainMeters` of anyone in a chained line counts for the
+whole line, so a shot from the far end is FIC too. Mounted players link to each other at `CavalryChainMeters`, so an
+enemy rider can count from farther away when a friendly rider is next to the line. A second after the last
+enemy dies or gets out of reach, the line can fire again.
+
 `FicShots` sets which shots give the tag:
 
 | Value | Shots |
@@ -176,7 +181,7 @@ faction. Alerts need an `rc login` and show while the Rambo UI is showing. `Aler
 | Alert | Raised by | Quick action |
 | --- | --- | --- |
 | TEAMKILL | A teamkill, unless the victim was in melee. `AlertTeamkillInMelee` includes those. | Revive the victim |
-| FIC | A shot that gives a player the [FIC](#fic) tag. | Slay the shooter and revive the victim |
+| FIC | A shot that gives a player the [FIC](#fic) tag. | Revive the victim |
 | OUT OF SPACING | A mounted kill with the [multicharge mark](#multicharge-mark). | Revive the victim |
 | RAMBO, after a kill | A player marked RAMBO who kills an enemy. | Slay the player and revive the victim |
 | RAMBO, in danger | A player marked RAMBO with a high DGR, without a kill. Off until you turn on `AlertRamboDanger`. | Reg TP |
@@ -200,7 +205,7 @@ Three keys work on the top card:
 - When a player is on several cards, the top card's Revive covers the people they killed on all of them. Slay + Revive
   then clears their other cards too.
 - The quick action only shows when it can do something. Revive is gone once the victim is alive again, and a FIC shot that
-  killed nobody only offers Slay.
+  killed nobody offers no Revive.
 - With `AlertRamboDanger` on, a player marked RAMBO also raises an alert when their DGR reaches `AlertDangerIndex`. They
   raise the next one only after `AlertDangerAgainSeconds` below it.
 
@@ -527,7 +532,7 @@ edit the settings in game.
 | `MultichargeCheck` | `true` | Marks mounted kills that break the multicharge rule. |
 | `MultichargeMinRiders` | `3` | Riders chained at compass range, the killer included, for a valid mounted kill. |
 | `BrokenChargeSeconds` | `15` | Seconds a broken unit has to start its last charge. |
-| `FicEnabled` | `true` | Marks players who shoot while in a melee. |
+| `FicEnabled` | `true` | Marks players who shoot while in a melee with a living enemy. |
 | `FicShots` | `AllShots` | Shots that give the FIC tag: `AllShots`, `HitsOnly` or `KillsOnly`. |
 | `FicChainedMelee` | `true` | Counts everyone the melee has spread to. |
 | `FicExemptArtillery` | `true` | Artillerymen are never marked FIC. |
@@ -549,7 +554,7 @@ edit the settings in game.
 | `AlertDangerIndex` | `50` | DGR at which `AlertRamboDanger` raises an alert. |
 | `AlertDangerAgainSeconds` | `30` | Seconds below that DGR, or without the RAMBO tag, before a player can raise another danger alert. |
 | `AlertTeamkillAction` | `ReviveVictim` | Quick action on a teamkill: `None`, `ReviveVictim`, `SlayPlayer`, `SlayAndRevive`, `SlapPlayer` or `RegimentTeleport`. |
-| `AlertFicAction` | `SlayAndRevive` | Quick action on FIC. |
+| `AlertFicAction` | `ReviveVictim` | Quick action on FIC. |
 | `AlertOutOfSpacingAction` | `ReviveVictim` | Quick action on OUT OF SPACING. |
 | `AlertRamboKillAction` | `SlayAndRevive` | Quick action when a RAMBO kills an enemy. |
 | `AlertRamboDangerAction` | `RegimentTeleport` | Quick action on a RAMBO in danger. |

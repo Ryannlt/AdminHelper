@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.2
+
+- **FIC needs an enemy in the melee.** A line that has killed or driven off everyone within `MeleeChainMeters` can fire
+  again without being marked. An enemy fighting one end of a line still counts for the whole line.
+- **FIC at the start of a melee.** The first hit or block puts the whole line in melee at once, so a quick shot from the
+  far end is no longer missed.
+- **Melees end on time.** A melee could last up to twice `MeleeWindowSeconds`. This also shortens the melee mark,
+  MELEE GRACE and CAV CHARGE.
+- **FIC alerts revive by default.** The quick action is now Revive instead of Slay + Revive. A config file you already
+  have keeps its own choice, which **FIC action** in the Alerts section changes.
+
 ## 1.5.1
 
 - **Admin login is always required.** The `RequireAdminLogin` setting is gone, so the overlay only shows other players

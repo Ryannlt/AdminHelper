@@ -283,7 +283,7 @@ namespace AdminHelper
                 "Seconds the riders of a broken unit have to start their last charge when they were not already in one.");
 
             FicEnabled = config.Bind("FIC", "FicEnabled", true,
-                "Mark players who fire a gun while they are in a melee.");
+                "Mark players who fire a gun while they are in a melee that still has a living enemy in it.");
             FicShots = config.Bind("FIC", "FicShots", AdminHelper.FicShots.AllShots,
                 "Which shots give a player the FIC tag: AllShots, HitsOnly or KillsOnly.");
             FicChainedMelee = config.Bind("FIC", "FicChainedMelee", true,
@@ -368,7 +368,7 @@ namespace AdminHelper
             const string Choices = " None, ReviveVictim, SlayPlayer, SlayAndRevive, SlapPlayer or RegimentTeleport. Slay and slap need a second press.";
             AlertTeamkillAction = config.Bind("Alerts", "AlertTeamkillAction", AlertAction.ReviveVictim,
                 "What the action key does on a teamkill alert:" + Choices);
-            AlertFicAction = config.Bind("Alerts", "AlertFicAction", AlertAction.SlayAndRevive,
+            AlertFicAction = config.Bind("Alerts", "AlertFicAction", AlertAction.ReviveVictim,
                 "What the action key does on a FIC alert:" + Choices);
             AlertOutOfSpacingAction = config.Bind("Alerts", "AlertOutOfSpacingAction", AlertAction.ReviveVictim,
                 "What the action key does on an OUT OF SPACING alert:" + Choices);

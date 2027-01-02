@@ -54,7 +54,7 @@ namespace AdminHelper
 
         private static bool IsInMelee(int playerId)
         {
-            if (MeleeTracker.Query(playerId) != MeleeTracker.State.InMelee) return false;
+            if (!MeleeTracker.IsAgainstEnemy(playerId)) return false;
             return Settings.FicChainedMelee.Value || MeleeTracker.HasFought(playerId);
         }
 

@@ -6,12 +6,12 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: AssemblyVersion("1.5.1.0")]
-[assembly: AssemblyFileVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
+[assembly: AssemblyFileVersion("1.5.2.0")]
 
 namespace AdminHelper
 {
-    [BepInPlugin(Guid, "AdminHelper", "1.5.1")]
+    [BepInPlugin(Guid, "AdminHelper", "1.5.2")]
     [BepInDependency(RyLib.RyLibPlugin.Guid, "1.3.0")]
     public class AdminHelperMod : BaseUnityPlugin
     {
